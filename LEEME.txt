@@ -35,7 +35,11 @@ Manubrio con sensores
   ojos, aunque el manubrio físico esté más cerca. Las manos se ven sobre los puños de la moto.
 - Girar el manubrio = dirección. Girar el puño derecho hacia uno = acelerar (o gatillo derecho).
   Solo acelera el giro del puño derecho: girar o inclinar el manubrio no acelera, y al soltar el puño la moto desacelera.
-- Gatillo izquierdo o grips = frenar. X / A = direccionales. Clic en el joystick = recalibrar.
+- Gatillo izquierdo o grips = frenar. X / A = direccionales. Mantener presionado el joystick medio segundo = recalibrar.
+- Si un amarre deja un gatillo o un grip presionado, al calibrar el juego toma esa posición como reposo (y avisa en
+  pantalla). Si queda casi a fondo, se ignora. Con el manubrio calibrado, los joysticks no giran la moto.
+- El puño del acelerador debe volver solo a cero al soltarlo (en una moto lo regresa el resorte del carburador).
+  Si el manubrio no tiene ese resorte, ponerle uno o una banda elástica; si no, la moto sigue acelerando.
 - Con "Controles en la mano": clic en el joystick = poner la moto al frente de donde está mirando.
 - Al terminar: gatillo o A = repetir; X = cambiar entre la prueba en ciudad y la pista de maniobras.
 
