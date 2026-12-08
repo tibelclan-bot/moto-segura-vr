@@ -60,3 +60,13 @@ Licencia: https://creativecommons.org/licenses/by/4.0/
 Avisos de empresas
 - Los nombres de clientes (Banco W, Colmena Seguros, Seguros Bolívar, Supermotos, Movistar, Sociedad Portuaria
   Aguadulce) aparecen como avisos de texto. Si cada cliente entrega su logo oficial y autoriza su uso, se pueden poner.
+
+Manubrio de simulador por USB (por ejemplo, Honda RS Controller)
+- Sirve cualquier manubrio que el computador reconozca como "control de juego".
+- Conéctelo por USB, elija "Manubrio de simulador (USB)" y toque "Configurar manubrio de simulador".
+  El asistente pide girar a cada lado, acelerar, frenar y poner las direccionales, y detecta solo qué
+  eje o botón es cada cosa. Queda guardado en ese navegador.
+- En el computador funciona en Chrome o Edge. En las gafas depende de que el navegador de las Quest
+  muestre el manubrio conectado por USB: el mismo asistente sirve de prueba (si lo ve, aparece su nombre).
+- Acelerador a fondo confirma las preguntas; direccional derecha repite y la izquierda cambia de prueba.
+

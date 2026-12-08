@@ -75,6 +75,22 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
 .tq[data-st="sel"]{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
 .tq[data-st="ok"]{border-color:#2ec46b;background:rgba(46,196,107,.16)}
 .tq[data-st="mal"]{border-color:#ff4d4d;background:rgba(255,77,77,.16)}
+.simcfg{grid-column:1/-1;min-height:56px;border-style:dashed}
+.simhelp{color:var(--mut);font-size:14px;margin:0 0 10px}
+.simstep{background:#08111f;border:1px solid var(--y);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.simstep h3{margin:2px 0 4px;font:700 20px 'Barlow',sans-serif;color:#fff}
+.simstep p{margin:0;color:var(--mut);font-size:14px}
+.simok{margin-top:8px;font-weight:700;color:#2ec46b;min-height:20px}
+.simlive{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:0 0 10px;font:12px 'Montserrat',sans-serif;color:var(--mut)}
+.simlive .ax{background:#08111f;border:1px solid #23324a;border-radius:6px;padding:4px 6px}
+.simlive .bar{height:6px;background:#1a2638;border-radius:3px;position:relative;margin-top:3px;overflow:hidden}
+.simlive .bar i{position:absolute;top:0;bottom:0;background:var(--y);border-radius:3px}
+.simlive .bt{display:inline-block;min-width:26px;text-align:center;border:1px solid #23324a;border-radius:5px;margin:2px;padding:1px 3px}
+.simlive .bt.on{background:var(--y);color:#fff;border-color:var(--y)}
+.simlive .bts{grid-column:1/-1}
+.simmap{font-size:14px;color:var(--ink);margin:0 0 8px}
+.simmap li{margin:2px 0}
+.simbtns{display:flex;gap:10px;flex-wrap:wrap}
 .tqfb{min-height:44px;color:#d7dbe0}
 .tqfb[data-ok="1"]{color:#7ee2a5}
 #hint{position:fixed;left:16px;bottom:14px;font-size:14px;color:#fff;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:6px}
@@ -109,6 +125,8 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     <div class="modes ctrls" role="radiogroup" aria-label="Tipo de control">
       <button class="ctrl mode" role="radio" aria-checked="true" data-ctrl="manubrio"><b>Manubrio con sensores</b><small>Controles montados en el manubrio: girar = dirección, puño derecho = acelerador</small></button>
       <button class="ctrl mode" role="radio" aria-checked="false" data-ctrl="joystick"><b>Controles en la mano</b><small>Gatillos para acelerar y frenar, joystick para girar</small></button>
+      <button class="ctrl mode" role="radio" aria-checked="false" data-ctrl="simulador"><b>Manubrio de simulador (USB)</b><small id="simTag">Honda RS Controller u otro que el equipo reconozca como control de juego</small></button>
+      <button class="mode simcfg" id="btnSim" type="button"><b>Configurar manubrio de simulador</b><small>Enseñarle al juego el manubrio, el acelerador, los frenos y las direccionales</small></button>
     </div>
     <div class="btns">
       <div id="loadMsg" class="loadmsg"></div>
@@ -117,10 +135,11 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     </div>
     <div class="ctl">
       <div><h3>Meta Quest</h3><ul><li>Manubrio: gíralo para girar la moto</li><li>Puño derecho hacia ti o gatillo derecho: acelerar</li><li>Gatillo izquierdo o grips: frenar</li><li>X / A: direccionales · B/Y apaga</li><li>Clic en el joystick: recalibrar el manubrio</li></ul></div>
+      <div><h3>Manubrio de simulador</h3><ul><li>Conéctelo por USB y configúrelo una vez con el botón de arriba</li><li>Acelerador a fondo: confirmar respuesta o repetir</li><li>Direccional derecha / izquierda: repetir / cambiar de prueba</li></ul></div>
       <div><h3>Teclado</h3><ul><li>W o flecha arriba: acelerar</li><li>S, flecha abajo o espacio: frenar</li><li>A / D o flechas: girar y moverse</li><li>Q / E: direccionales</li><li>Enter: repetir · Esc: menú</li></ul></div>
     </div>
     <div id="err"></div>
-    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 14</div>
+    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 15</div>
     <details class="cred"><summary>Créditos de modelos 3D</summary>
       Vehículos (CC BY 4.0, simplificados y re-texturizados para Quest): «Chevrolet Spark» de BHP3D (modelo original: Harrison David); «2009 Dacia Logan» de Dave Love (Tyler_Dave); «Free Mazda 6 Sedan 2011» de 3D Piece; «Taxi 2» de solid3DDD; «Generic Town Bus» de own.guest — todos en sketchfab.com.
       Cielo, texturas y objetos urbanos: Poly Haven y ambientCG (CC0). Los nombres de empresas clientes se muestran solo como referencia de entorno.
@@ -148,6 +167,21 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     <div class="modes tqs" id="tqOps"></div>
     <p id="tqFb" class="tqfb"></p>
     <div class="foot">Haz clic en una respuesta o usa 1, 2, 3 · flechas y Enter</div>
+  </div></div>
+</div>
+<div class="ov" id="sim" hidden>
+  <div class="card"><div class="stripe"></div><div class="in">
+    <div class="kick">Manubrio de simulador</div>
+    <h2 id="simDev" class="tqq">Buscando manubrio…</h2>
+    <p id="simHelp" class="simhelp">Conéctelo por USB y mueva el manubrio o presione un botón: el navegador solo lo muestra después de usarlo una vez.</p>
+    <div id="simStep" class="simstep" hidden><div id="simN" class="kick"></div><h3 id="simT"></h3><p id="simD"></p><div id="simOk" class="simok"></div></div>
+    <div id="simLive" class="simlive"></div>
+    <div id="simMap" class="simmap"></div>
+    <div class="btns simbtns">
+      <button class="b1" id="simGo" type="button" disabled>Empezar configuración</button>
+      <button class="b2" id="simSkip" type="button" hidden>Saltar (no tiene)</button>
+      <button class="b2" id="simClose" type="button">Cerrar</button>
+    </div>
   </div></div>
 </div>
 <div id="hint" hidden>W acelerar · S frenar · A/D girar · Q/E direccionales · arrastra para mirar · Esc menú</div>
@@ -1944,6 +1978,145 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && state !== 'menu') e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+/* ================= MANUBRIO DE SIMULADOR (USB / Bluetooth) =================
+   Cualquier manubrio que el computador o las gafas reconozcan como "control de juego"
+   (por ejemplo, Honda RS Controller) se lee con la API Gamepad del navegador. Cada simulador
+   numera distinto sus ejes y botones, así que un asistente los aprende una vez y quedan
+   guardados en este navegador. */
+const SIM = { map: null, prev: {}, wiz: null };
+try { SIM.map = JSON.parse(localStorage.getItem('msvr_sim') || 'null'); } catch (e) { SIM.map = null; }
+function simPads(){
+  let list = []; try { list = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) {}
+  return list.filter(g => g && g.connected && g.mapping !== 'xr-standard' && !/oculus|meta quest|touch/i.test(g.id));
+}
+function simFind(){ const ps = simPads(); return (SIM.map && ps.find(g => g.id === SIM.map.id)) || ps[0] || null; }
+const simVal = (g, c) => !c ? 0 : c.t === 'a' ? (g.axes[c.i] ?? 0) : (g.buttons[c.i] ? (g.buttons[c.i].value || (g.buttons[c.i].pressed ? 1 : 0)) : 0);
+function simNorm(g, c){                          // 0 en reposo, 1 a fondo (acelerador y frenos)
+  if (!c) return 0; const d = c.full - c.rest; if (Math.abs(d) < 0.05) return 0;
+  const n = clamp((simVal(g, c) - c.rest) / d, 0, 1); return n < 0.06 ? 0 : (n - 0.06) / 0.94;
+}
+function simSteer(g, c){                         // -1 tope izquierdo, +1 tope derecho
+  if (!c) return 0; const t = simVal(g, c) - c.rest, dR = c.right - c.rest, dL = c.left - c.rest;
+  let v = 0; if (t && Math.sign(t) === Math.sign(dR) && Math.abs(dR) > 0.05) v = t / dR; else if (Math.abs(dL) > 0.05) v = -t / dL;
+  v = clamp(v, -1, 1); return Math.abs(v) < 0.03 ? 0 : v;
+}
+const simOn = (g, c) => !!c && (c.t === 'b' ? simVal(g, c) > 0.5 : simNorm(g, c) > 0.5);
+function simRead(){
+  const g = simFind(), m = SIM.map; if (!g || !m || g.id !== m.id) return null;
+  const o = { steer: simSteer(g, m.steer), thr: simNorm(g, m.thr), brk: Math.max(simNorm(g, m.brk), simNorm(g, m.brk2)), sig: null, btnA: false, btnX: false };
+  for (const [k, v] of [['sigL', -1], ['sigR', 1], ['sigC', 0]]) {
+    const on = simOn(g, m[k]); if (on && !SIM.prev[k]) { o.sig = v; if (v === 1) o.btnA = true; if (v === -1) o.btnX = true; } SIM.prev[k] = on;
+  }
+  return o;
+}
+function simTagUpdate(){ const t = $('simTag'); if (t) t.textContent = SIM.map ? `Configurado: ${simName(SIM.map.id)}` : 'Honda RS Controller u otro que el equipo reconozca como control de juego'; }
+const simName = id => (id || '').replace(/\s*\(.*?Vendor.*?\)\s*/i, '').replace(/\s*\(STANDARD GAMEPAD.*?\)/i, '').trim() || 'Control de juego';
+const SIMSTEPS = [
+  { k: 'rest',   t: 'Suelte todo', d: 'Manubrio derecho, acelerador y frenos sueltos. No toque nada por 2 segundos.' },
+  { k: 'steerR', t: 'Gire el manubrio a la DERECHA hasta el tope', d: 'Sosténgalo ahí un momento.', axis: true },
+  { k: 'steerL', t: 'Ahora gírelo a la IZQUIERDA hasta el tope', d: 'Sosténgalo ahí un momento.', axis: true },
+  { k: 'thr',    t: 'Gire el acelerador a fondo', d: 'Sosténgalo un momento y luego suéltelo.' },
+  { k: 'brk',    t: 'Apriete el freno delantero (mano derecha)', d: 'Hasta el fondo, un momento.' },
+  { k: 'brk2',   t: 'Pise el freno trasero (pedal)', d: 'Si el simulador no tiene, toque «Saltar».', opt: true },
+  { k: 'sigL',   t: 'Ponga la direccional a la IZQUIERDA', d: 'Si no tiene direccionales, toque «Saltar».', opt: true },
+  { k: 'sigR',   t: 'Ponga la direccional a la DERECHA', d: 'Si no tiene, toque «Saltar».', opt: true },
+  { k: 'sigC',   t: 'Apague la direccional (botón de cancelar)', d: 'Si no tiene, toque «Saltar».', opt: true },
+];
+function simOpen(){ $('sim').hidden = false; $('menu').hidden = true; SIM.wiz = { step: -1, map: null, hold: 0, cand: null, peak: 0, wait: 0, rest: null, samples: [] }; simShow(); requestAnimationFrame(simLoop); }
+function simClose(){ $('sim').hidden = true; SIM.wiz = null; if (state === 'menu') $('menu').hidden = false; simTagUpdate(); }
+function simShow(){
+  const w = SIM.wiz; if (!w) return;
+  const st = SIMSTEPS[w.step];
+  $('simStep').hidden = !st; $('simSkip').hidden = !(st && st.opt);
+  if (st) { $('simN').textContent = `Paso ${w.step + 1} de ${SIMSTEPS.length}`; $('simT').textContent = st.t; $('simD').textContent = st.d; $('simOk').textContent = ''; }
+  $('simGo').textContent = w.step < 0 ? (SIM.map ? 'Configurar de nuevo' : 'Empezar configuración') : 'Reiniciar';
+  const m = w.step < 0 ? SIM.map : null, ul = $('simMap'); ul.textContent = '';
+  if (m) {
+    const name = c => !c ? 'no tiene' : c.t === 'a' ? `eje ${c.i}` : `botón ${c.i}`;
+    const h = document.createElement('div'); h.textContent = 'Configuración guardada:'; h.style.fontWeight = '700'; ul.append(h);
+    const list = document.createElement('ul');
+    for (const [k, l] of [['steer', 'Manubrio'], ['thr', 'Acelerador'], ['brk', 'Freno delantero'], ['brk2', 'Freno trasero'], ['sigL', 'Direccional izquierda'], ['sigR', 'Direccional derecha'], ['sigC', 'Apagar direccional']]) { const li = document.createElement('li'); li.textContent = `${l}: ${name(m[k])}`; list.append(li); }
+    ul.append(list);
+    const pr = document.createElement('div'); pr.id = 'simTest'; pr.className = 'simok'; ul.append(pr);
+  }
+}
+function simLive(g){
+  const el = $('simLive'); el.textContent = ''; if (!g) return;
+  g.axes.forEach((v, i) => { const d = document.createElement('div'); d.className = 'ax'; d.textContent = `Eje ${i}: ${v.toFixed(2)}`; const b = document.createElement('div'); b.className = 'bar'; const f = document.createElement('i'); const a = Math.min(50, 50 + v * 50), z = Math.max(50, 50 + v * 50); f.style.left = a + '%'; f.style.width = Math.max(1, z - a) + '%'; b.append(f); d.append(b); el.append(d); });
+  const bt = document.createElement('div'); bt.className = 'bts';
+  g.buttons.forEach((b, i) => { const s = document.createElement('span'); s.className = 'bt' + ((b.pressed || b.value > 0.5) ? ' on' : ''); s.textContent = i; bt.append(s); });
+  el.append(bt);
+}
+function simLoop(){
+  const w = SIM.wiz; if (!w) return;
+  const g = simFind();
+  $('simDev').textContent = g ? simName(g.id) : 'Buscando manubrio…';
+  $('simHelp').textContent = g ? `${g.axes.length} ejes y ${g.buttons.length} botones. Mueva cada control y mire cuál cambia.` : 'Conéctelo por USB y mueva el manubrio o presione un botón: el navegador solo lo muestra después de usarlo una vez.';
+  $('simGo').disabled = !g; simLive(g);
+  if (g && w.step < 0 && SIM.map && g.id === SIM.map.id) { const o = simRead(), t = $('simTest'); if (o && t) t.textContent = `Prueba: manubrio ${Math.round(o.steer * 100)} %  ·  acelerador ${Math.round(o.thr * 100)} %  ·  freno ${Math.round(o.brk * 100)} %`; }
+  if (g && w.step >= 0 && w.step < SIMSTEPS.length) simDetect(g, w);
+  requestAnimationFrame(simLoop);
+}
+function simDetect(g, w){
+  const st = SIMSTEPS[w.step], now = performance.now();
+  const ax = [...g.axes], bt = g.buttons.map(b => b.value || (b.pressed ? 1 : 0));
+  if (st.k === 'rest') {                         // reposo: promedio estable de 2 s
+    w.samples.push({ ax, bt }); if (w.samples.length > 90) w.samples.shift();
+    const moving = w.samples.length > 1 && ax.some((v, i) => Math.abs(v - w.samples[0].ax[i]) > 0.04);
+    if (moving) { w.samples = []; w.t0 = now; }
+    if (!w.t0) w.t0 = now;
+    $('simOk').textContent = moving ? 'Algo se está moviendo: suelte todo' : 'Midiendo reposo…';
+    if (now - w.t0 > 2000 && w.samples.length >= 3) {
+      const n = w.samples.length; w.rest = { ax: ax.map((_, i) => w.samples.reduce((s, x) => s + x.ax[i], 0) / n), bt: bt.map((_, i) => w.samples.reduce((s, x) => s + x.bt[i], 0) / n) };
+      w.map = { id: g.id }; simNext(w, '✓ Reposo guardado');
+    }
+    return;
+  }
+  if (w.wait) {                                  // esperar a que suelte el control anterior
+    const back = ax.every((v, i) => Math.abs(v - w.rest.ax[i]) < 0.2) && bt.every((v, i) => Math.abs(v - w.rest.bt[i]) < 0.3);
+    if (back || now - w.wait > 6000) { w.wait = 0; $('simOk').textContent = ''; }
+    else { $('simOk').textContent = 'Suelte el control…'; return; }
+  }
+  const used = new Set(Object.entries(w.map).filter(([k, c]) => c && c.t && k !== 'steer').map(([, c]) => c.t + c.i));
+  if (w.map.steer) used.add('a' + w.map.steer.i);
+  let best = null;
+  if (st.k === 'steerL') { const c = w.map.steer; if (c) { const v = ax[c.i] - w.rest.ax[c.i]; if (Math.sign(v) === -Math.sign(c.right - c.rest) && Math.abs(v) > 0.25) best = { t: 'a', i: c.i, d: Math.abs(v), v: ax[c.i] }; } }
+  else {
+    ax.forEach((v, i) => { const d = Math.abs(v - w.rest.ax[i]); if (d > 0.3 && !used.has('a' + i) && (!best || d > best.d)) best = { t: 'a', i, d, v }; });
+    if (!st.axis) bt.forEach((v, i) => { const d = v - w.rest.bt[i]; if (d > 0.5 && !used.has('b' + i) && (!best || d > best.d)) best = { t: 'b', i, d, v }; });
+  }
+  if (!best) { w.cand = null; return; }
+  if (!w.cand || w.cand.t !== best.t || w.cand.i !== best.i) { w.cand = best; w.since = now; w.peak = best.v; }
+  if (Math.abs(best.v - (best.t === 'a' ? w.rest.ax[best.i] : 0)) > Math.abs(w.peak - (best.t === 'a' ? w.rest.ax[best.i] : 0))) w.peak = best.v;
+  $('simOk').textContent = `Detectado ${best.t === 'a' ? 'eje' : 'botón'} ${best.i}… sostenga`;
+  if (now - w.since < 600) return;
+  const rest = best.t === 'a' ? w.rest.ax[best.i] : w.rest.bt[best.i];
+  if (st.k === 'steerR') w.map.steer = { t: 'a', i: best.i, rest, right: w.peak, left: rest - (w.peak - rest) };
+  else if (st.k === 'steerL') w.map.steer.left = w.peak;
+  else w.map[st.k] = { t: best.t, i: best.i, rest, full: best.t === 'a' ? w.peak : 1 };
+  simNext(w, `✓ ${best.t === 'a' ? 'Eje' : 'Botón'} ${best.i} guardado`);
+}
+function simNext(w, msg){
+  $('simOk').textContent = msg; beep(880, 0.08);
+  w.cand = null; w.step++; w.samples = []; w.t0 = 0; w.wait = performance.now();
+  setTimeout(() => {
+    if (SIM.wiz !== w) return;
+    if (w.step >= SIMSTEPS.length) { simSave(w.map); w.step = -1; }
+    simShow();
+  }, 700);
+}
+function simSave(m){
+  if (!m || !m.steer || !m.thr) return;
+  SIM.map = m; try { localStorage.setItem('msvr_sim', JSON.stringify(m)); } catch (e) {}
+  CONTROL = 'simulador'; document.querySelectorAll('.ctrl').forEach(x => x.setAttribute('aria-checked', x.dataset.ctrl === 'simulador')); hbReset();
+  try { localStorage.setItem('msvr_ctrl', 'simulador'); } catch (e) {}
+}
+$('btnSim').addEventListener('click', simOpen);
+$('simClose').addEventListener('click', simClose);
+$('simGo').addEventListener('click', () => { const w = SIM.wiz; if (!w) return; Object.assign(w, { step: 0, map: null, cand: null, samples: [], t0: 0, wait: 0, rest: null }); simShow(); });
+$('simSkip').addEventListener('click', () => { const w = SIM.wiz; if (!w || w.step < 0) return; const st = SIMSTEPS[w.step]; if (!st.opt) return; w.map[st.k] = null; simNext(w, 'Saltado'); });
+addEventListener('gamepadconnected', () => { simTagUpdate(); });
+
 let sigReq = null;
 const prevBtn = {};
 function readInput(){
@@ -1969,6 +2142,7 @@ function readInput(){
     prevBtn[k + 4] = b4; prevBtn[k + 5] = b5; prevBtn[k + 3] = b3;
   }
   if (CONTROL === 'manubrio' && (ses || window.__hbTest)) { const o = { thr, steer }; hbApply(o); thr = o.thr; steer = o.steer; }
+  if (CONTROL === 'simulador') { const o = simRead(); if (o) { steer += o.steer; thr = Math.max(thr, o.thr); brk = Math.max(brk, o.brk); if (o.sig != null) sig = o.sig; btnA = btnA || o.btnA; btnX = btnX || o.btnX; } }
   return { thr: thr < 0.05 ? 0 : thr, brk: brk < 0.05 ? 0 : brk, steer: clamp(steer, -1, 1), btnA, btnX, sig };
 }
 function buzz(intensity, ms){ const ses = renderer.xr.getSession(); if (!ses) return; for (const s of ses.inputSources) { try { s.gamepad?.hapticActuators?.[0]?.pulse?.(intensity, ms); } catch (e) {} } }
@@ -2103,7 +2277,7 @@ function drawResults(r){
   g.fillStyle = '#e8eaec';
   if (!ob.mejorar.length) g.fillText('Sin infracciones en el recorrido.', 50, y);
   for (const m of ob.mejorar) { const ls = wrapText(g, `• ${m.t}${m.tip ? ': ' + m.tip : ''}`, 920).slice(0, 2); if (y + ls.length * 30 > 588) break; for (const l of ls) { g.fillText(l, 50, y); y += 30; } y += 4; }
-  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(`Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 618);
+  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(CONTROL === 'simulador' ? `Acelerador a fondo o direccional derecha: repetir  ·  Izquierda: ${MODE === 'city' ? 'pista' : 'ciudad'}` : `Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 618);
   resT.needsUpdate = true;
 }
 
@@ -2299,7 +2473,7 @@ function step(dt){
     if (n !== cdN) { cdN = n; if (n > 0) {
       const useHB = CONTROL === 'manubrio' && (renderer.xr.isPresenting || window.__hbTest);
       if (useHB && n === 1) { if (hbCalibrate()) showMsg('1', '#f39200', 1.1, 'Manubrio calibrado. Acelera girando el puño derecho hacia ti (o con el gatillo derecho).'); else showMsg('1', '#f39200', 1.1, 'No se detectó el manubrio: toma los controles separados o usa el joystick.'); }
-      else showMsg(String(n), '#f39200', 1.1, useHB ? 'Pon las manos en el manubrio, céntralo y suelta el acelerador' : 'Prepárate: mira la vía y los andenes');
+      else { if (n === 1 && CONTROL === 'simulador' && renderer.xr.isPresenting) vrRecenter(); showMsg(String(n), '#f39200', 1.1, useHB ? 'Pon las manos en el manubrio, céntralo y suelta el acelerador' : CONTROL === 'simulador' ? 'Manos en el manubrio y mira al frente' : 'Prepárate: mira la vía y los andenes'); }
       beep(520, 0.15); } else { state = 'play'; if (CLIMA === 'lluvia') showMsg('¡Arranca! Está lloviendo', '#3092d0', 3.2, 'La llanta agarra menos: frena antes, suave y en línea recta, y evita las líneas pintadas.'); else showMsg(MODE === 'city' ? '¡Arranca! Conduce con precaución' : '¡Arranca! Sigue las indicaciones de cada prueba', '#2ec46b', 2.2); beep(1040, 0.25); } }
   }
   if (state === 'play') {
@@ -2390,7 +2564,7 @@ function step(dt){
   for (const h of hazards) h.update(dt);
   updateBodies(dt);
   if (MODE === 'city') { updateOpp(dt); updateRear(dt); updateCross(dt); updateWalkers(dt); }
-  if (state === 'finished') { resTimer += dt; if (renderer.xr.isPresenting && resTimer > 2) {
+  if (state === 'finished') { resTimer += dt; if ((renderer.xr.isPresenting || (CONTROL === 'simulador' && SIM.map)) && resTimer > 2) {
     if (inp.btnX) { MODE = MODE === 'city' ? 'pista' : 'city'; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-checked', x.dataset.mode === MODE)); startRun(); }
     else if (inp.btnA || inp.thr > 0.9) startRun(); } }
   P.steer += (inp.steer - P.steer) * Math.min(1, dt * 8);
@@ -2425,11 +2599,12 @@ function render(dt){
   wxAudio(rain.visible ? 1 : 0, state === 'play' ? Math.max(P.lock, Math.min(1, P.slide * 3), P.spin * 0.7) * Math.min(1, P.v / 4) : 0);
   if (CONFIG.SHADOWS) followSun(rig.position);
   SKY.position.set(rig.position.x, 0, rig.position.z); MTN.position.x = rig.position.x; MTN.position.z = rig.position.z; SUND.position.copy(SUND.userData.dir).multiplyScalar(270).add(SKY.position); SUND.lookAt(SKY.position);
-  front.rotation.y = HB.active ? -HB.angle : -P.steer * 0.16;
+  front.rotation.y = HB.active ? -HB.angle : -P.steer * (CONTROL === 'simulador' ? 0.4 : 0.16);
   const blinkOn = (performance.now() % 800) < 420;
   sigL.color.set(P.signal === -1 && blinkOn ? 0xffa21a : 0x4a2a00); sigR.color.set(P.signal === 1 && blinkOn ? 0xffa21a : 0x4a2a00);
-  for (const o of deskOnly) o.visible = !renderer.xr.isPresenting || HB.active;
-  for (const gp of GRIPS) for (const c of gp.children) c.visible = !HB.active;
+  const manosEnManubrio = HB.active || CONTROL === 'simulador';      // con manubrio físico, las manos se ven sobre los puños
+  for (const o of deskOnly) o.visible = !renderer.xr.isPresenting || manosEnManubrio;
+  for (const gp of GRIPS) for (const c of gp.children) c.visible = !manosEnManubrio;
   if (!renderer.xr.isPresenting) {
     if (!look.drag) { look.yaw *= 0.94; look.pitch *= 0.94; }
     camera.rotation.set(-0.06 + look.pitch + P.pitch * 0.7, look.yaw, 0, 'YXZ');
@@ -2477,7 +2652,11 @@ btnVR.addEventListener('click', async () => {
   } catch (e) { $('err').textContent = 'No se pudo iniciar VR: ' + e.message; }
 });
 $('btnPlay').addEventListener('click', () => { initAudio(); startRun(); });
-for (const b of document.querySelectorAll('.ctrl')) b.addEventListener('click', () => { CONTROL = b.dataset.ctrl; document.querySelectorAll('.ctrl').forEach(x => x.setAttribute('aria-checked', x === b)); if (CONTROL !== 'manubrio') hbReset(); });
+for (const b of document.querySelectorAll('.ctrl')) b.addEventListener('click', () => { CONTROL = b.dataset.ctrl; document.querySelectorAll('.ctrl').forEach(x => x.setAttribute('aria-checked', x === b)); if (CONTROL !== 'manubrio') hbReset(); if (CONTROL === 'simulador' && !SIM.map) simOpen(); });
+{ let c = null; try { c = localStorage.getItem('msvr_ctrl'); } catch (e) {}       // recuerda el tipo de control elegido
+  if (c === 'simulador' && !SIM.map) c = null; if (c) { CONTROL = c; document.querySelectorAll('.ctrl').forEach(x => x.setAttribute('aria-checked', x.dataset.ctrl === c)); } }
+for (const b of document.querySelectorAll('.ctrl')) b.addEventListener('click', () => { try { localStorage.setItem('msvr_ctrl', b.dataset.ctrl); } catch (e) {} });
+simTagUpdate();
 for (const b of document.querySelectorAll('[data-clima]')) b.addEventListener('click', () => setClima(b.dataset.clima));
 setClima(CLIMA);
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { MODE = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-checked', x === b)); toMenu(); });
@@ -2491,7 +2670,7 @@ if (chk) chk.checked = HQ;
 chk?.addEventListener('change', () => { try { localStorage.setItem('msvr_hq', chk.checked ? '1' : '0'); } catch (e) {} location.reload(); });
 applyShadows(moto); applyShadows(lifeG); opp.forEach(o => applyShadows(o.car)); applyShadows(rear.o); applyShadows(cross.o);
 buildRun();
-window.__game = { P, teo, teoAnswer, caida, camera, vrPose, VRP, observaciones, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
+window.__game = { SIM, simRead, simOpen, P, teo, teoAnswer, caida, camera, vrPose, VRP, observaciones, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
 </body>
