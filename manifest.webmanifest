@@ -1,0 +1,23 @@
+{
+  "name": "Moto Segura VR · Total Group",
+  "short_name": "Moto Segura VR",
+  "description": "Simulador de seguridad vial en moto para Meta Quest",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15181c",
+  "theme_color": "#15181c",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+MOTO SEGURA VR · Total Group
+============================
+
+Contenido
+- index.html ............ el juego
+- lib/ .................. motor 3D (three.js) incluido, no depende de internet
+- assets/ ............... cielo real (HDRI), texturas fotográficas y objetos 3D escaneados
+- manifest.webmanifest .. datos de la aplicación (nombre, ícono)
+- sw.js ................. guarda el juego en las gafas para abrirlo sin internet
+- icons/ ................ íconos
+
+Publicarlo (una sola vez, desde un computador)
+1. Crear una cuenta gratis en github.com y un repositorio nuevo (por ejemplo "moto-vr").
+2. Subir TODOS los archivos de esta carpeta (Add file > Upload files), respetando las subcarpetas.
+3. Settings > Pages > Branch: main / root > Save. En 1–2 minutos queda en
+   https://SU-USUARIO.github.io/moto-vr/
+
+Usarlo en las Meta Quest (sin computador)
+1. Abrir el Meta Quest Browser, entrar a la dirección y guardarla en Favoritos.
+2. La primera vez debe haber internet; después el juego queda guardado y abre sin conexión.
+3. Escribir el nombre del conductor, elegir modo y control, y tocar "Entrar en VR".
+   - Prueba teórico-práctica en ciudad: primero 5 preguntas de norma (gira el manubrio o el joystick
+     para elegir y aprieta el gatillo o A para responder), luego el recorrido. Nota final = 70 % práctica + 30 % teoría.
+
+Manubrio con sensores
+- Montar los dos controles en las puntas del manubrio (izquierdo a la izquierda, derecho a la derecha).
+- Durante la cuenta regresiva (5 s) dejar el manubrio centrado y el puño suelto: ahí se calibra.
+- Girar el manubrio = dirección. Girar el puño derecho hacia uno = acelerar (o gatillo derecho).
+- Gatillo izquierdo o grips = frenar. X / A = direccionales. Clic en el joystick = recalibrar.
+- Al terminar: gatillo o A = repetir; X = cambiar entre la prueba en ciudad y la pista de maniobras.
+
+Guardar resultados en Google Sheets (opcional)
+- Ver apps-script-resultados.gs y pegar la URL /exec en CONFIG.RESULTS_URL dentro de index.html.
+
+Créditos de gráficos (licencia CC0, uso comercial libre, sin atribución obligatoria)
+- Cielo: "Kloofendal 48d Partly Cloudy (Pure Sky)" de Poly Haven.
+- Texturas: Asphalt013, PavingStones004, PaintedPlaster015/017, Bricks025, RoofingTiles014A de ambientCG.
+- Objetos: persianas, silla plástica, hidrante, caja eléctrica, aire acondicionado, barrera de concreto,
+  aviso de piso mojado (traducido), llanta y carro cubierto de Poly Haven.
+
+Vehículos 3D (licencia CC BY 4.0 — uso comercial permitido citando al autor; se simplificaron y re-texturizaron)
+- "Chevrolet Spark" de BHP3D (modelo original de Harrison David): https://sketchfab.com/3d-models/chevrolet-spark-70342145bcad4441be1827322a8c8879
+- "2009 Dacia Logan" de Dave Love (Tyler_Dave): https://sketchfab.com/3d-models/2009-dacia-logan-bd250be9928342a9b6f632d80da1fdc3
+- "Free Mazda 6 Sedan 2011" de 3D Piece: https://sketchfab.com/3d-models/free-mazda-6-sedan-2011-arvr-lowpoly-3d-model-5742c2b07f224d53916307cc1e0f9cc5
+- "Taxi 2" de solid3DDD: https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf
+- "Generic Town Bus" de own.guest: https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd
+Licencia: https://creativecommons.org/licenses/by/4.0/
+
+Avisos de empresas
+- Los nombres de clientes (Banco W, Colmena Seguros, Seguros Bolívar, Supermotos, Movistar, Sociedad Portuaria
+  Aguadulce) aparecen como avisos de texto. Si cada cliente entrega su logo oficial y autoriza su uso, se pueden poner.
