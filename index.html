@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#15181c">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="claude:search" content="Simulador de manejo de moto en realidad virtual para seguridad vial. El conductor responde una prueba teórica y luego recorre una ciudad colombiana con tráfico, peatones, perros y semáforos, o una pista de maniobras, y recibe un puntaje APTO o NO APTO. Se juega en pantalla o con gafas Meta Quest y un manubrio.">
+<meta name="claude:search" content="Simulador de manejo de moto en realidad virtual para seguridad vial. El conductor responde una prueba teórica y luego recorre una ciudad colombiana con tráfico, peatones, perros y semáforos, o una pista de maniobras, y recibe un puntaje con observaciones de lo que hizo bien y lo que debe mejorar. Se juega en pantalla o con gafas Meta Quest y un manubrio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -59,6 +59,9 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
 #rList small{display:block;color:var(--mut)}
 #rTitle{font-size:clamp(30px,5vw,44px)}
 #rList li.note{color:#9fd3ff;list-style:square}
+#rList li.bien{color:#7fe0a5;list-style:'✓  '}
+.resumen{margin:-4px 0 12px;color:var(--ink);font-size:16px}
+.obsh{font:700 18px 'Barlow',sans-serif;color:#f39200;margin:0 0 8px}
 .lbl{font-size:14px;color:var(--mut);margin:-4px 0 6px}
 .modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
 .mode{text-align:left;background:#08111f;border:1px solid #23324a;color:var(--ink);padding:10px 12px;min-height:72px;font:600 15px 'Montserrat',sans-serif}
@@ -117,7 +120,7 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
       <div><h3>Teclado</h3><ul><li>W o flecha arriba: acelerar</li><li>S, flecha abajo o espacio: frenar</li><li>A / D o flechas: girar y moverse</li><li>Q / E: direccionales</li><li>Enter: repetir · Esc: menú</li></ul></div>
     </div>
     <div id="err"></div>
-    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 13</div>
+    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 14</div>
     <details class="cred"><summary>Créditos de modelos 3D</summary>
       Vehículos (CC BY 4.0, simplificados y re-texturizados para Quest): «Chevrolet Spark» de BHP3D (modelo original: Harrison David); «2009 Dacia Logan» de Dave Love (Tyler_Dave); «Free Mazda 6 Sedan 2011» de 3D Piece; «Taxi 2» de solid3DDD; «Generic Town Bus» de own.guest — todos en sketchfab.com.
       Cielo, texturas y objetos urbanos: Poly Haven y ambientCG (CC0). Los nombres de empresas clientes se muestran solo como referencia de entorno.
@@ -130,7 +133,9 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     <h1 id="rTitle">Resultado</h1>
     <p id="rName"></p>
     <div class="score"><span class="n" id="rScore">0</span><span class="g" id="rGrade"></span></div>
+    <p id="rResumen" class="resumen"></p>
     <div class="met"><span>Tiempo <b id="rTime"></b></span><span><span id="lPass">Peligros superados</span> <b id="rPass"></b></span><span><span id="lMan">Maniobras correctas</span> <b id="rMan"></b></span><span id="rTeo" hidden>Teoría <b id="rTeoV"></b></span></div>
+    <h3 class="obsh">Observaciones</h3>
     <ol id="rList"></ol>
     <div class="btns"><button class="b1" id="btnAgain">Jugar de nuevo</button><button class="b2" id="btnMenu">Menú</button></div>
     <div class="foot" id="rSent"></div>
@@ -161,6 +166,8 @@ const CONFIG = {
   SPEED_LIMIT_KMH: 40,
   MAX_KMH: 60,
   VIGNETTE: true,         // oscurece los bordes en las curvas para reducir el mareo en VR
+  VR_PUNOS_ADELANTE: 0.6, // VR: distancia horizontal de los ojos a los puños (postura erguida de motociclista)
+  VR_PUNOS_ABAJO: 0.5,    // VR: cuánto más abajo de los ojos quedan los puños
   MIRRORS: HQ,            // espejos retrovisores con imagen real (cuesta algo de rendimiento)
   SHADOWS: HQ             // sombras reales del sol
 };
@@ -1555,7 +1562,7 @@ function wxAudio(rainLvl, skidLvl){
 }
 /* ================= ESTADO DEL JUEGO ================= */
 const START_S = 4;
-const P = { dist: 0, s: START_S, d: LANE, v: 0, steer: 0, skid: 0, time: 0, signal: 0, sigOnT: 0, prevArc: -1, inOpp: false, arcOpp: [0, 0, 0, 0] };
+const P = { dist: 0, s: START_S, d: LANE, v: 0, psi: 0, stF: 0, dsdt: 0, steer: 0, skid: 0, time: 0, signal: 0, sigOnT: 0, prevArc: -1, inOpp: false, arcOpp: [0, 0, 0, 0] };
 let mPass = 0, mTotal = 0, MODE = 'city';
 const finishDist = () => MODE === 'city' ? L - START_S : PISTA_END - START_S;
 const hints = new Set();
@@ -1592,7 +1599,8 @@ const TIPS = {
   frontal: 'Antes de invadir el carril contrario verifica que esté libre.',
   curva: 'Reduce la velocidad antes de entrar a la curva, no dentro de ella.',
   velocidad: 'Respeta el límite de velocidad de la vía.',
-  estacionado: 'Mantén tu carril y distancia lateral con los vehículos estacionados.'
+  estacionado: 'Mantén tu carril y distancia lateral con los vehículos estacionados.',
+  anden: 'La moto no gira sola: baja la velocidad antes de la esquina, mira hacia la salida y gira el manubrio a tiempo.'
 };
 
 function hit(hs, hd, hl, hw){ if (state !== 'play') return false; return Math.abs(sdiff(hs, P.s + 0.5)) < hl + 0.9 && Math.abs(P.d - hd) < hw + 0.38; }
@@ -1864,8 +1872,8 @@ function hint(key, text, sub = ''){ if (hints.has(key) || state !== 'play') retu
 
 /* ================= MANUBRIO CON SENSORES (los dos controles montados en el manubrio) ================= */
 let CONTROL = 'manubrio';
-const HB = { active: false, cal: false, psi0: 0, up0: new THREE.Vector3(), angle: 0, twist: 0, yawOff: 0, lost: 0 };
-const _a = new THREE.Vector3(), _u = new THREE.Vector3(), _m = new THREE.Vector3(), _k = new THREE.Vector3(0, 1.01, -0.62);
+const HB = { active: false, cal: false, psi0: 0, up0: new THREE.Vector3(), up0L: new THREE.Vector3(), angle: 0, twist: 0, yawOff: 0, lost: 0 };
+const _a = new THREE.Vector3(), _u = new THREE.Vector3(), _uL = new THREE.Vector3(), _cr = new THREE.Vector3(), _m = new THREE.Vector3(), _k = new THREE.Vector3(0, 1.01, -0.62);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 function hbRead(){
   const Lg = GRIPS.find(g => g.userData.hand === 'left' && g.visible), Rg = GRIPS.find(g => g.userData.hand === 'right' && g.visible);
@@ -1874,28 +1882,50 @@ function hbRead(){
   if (Math.hypot(dx, dz) < 0.22) return null;                    // manos muy juntas: no está tomando el manubrio
   _a.set(dx, dy, dz).normalize();
   _u.set(0, 1, 0).applyQuaternion(Rg.quaternion); _u.addScaledVector(_a, -_u.dot(_a)).normalize();
+  _uL.set(0, 1, 0).applyQuaternion(Lg.quaternion); _uL.addScaledVector(_a, -_uL.dot(_a)).normalize();
   _m.copy(Lg.position).add(Rg.position).multiplyScalar(0.5);
-  return { psi: Math.atan2(dz, dx), axis: _a, up: _u, mid: _m };
+  return { psi: Math.atan2(dz, dx), axis: _a, up: _u, upL: _uL, mid: _m };
+}
+/* Postura en VR: la moto se ubica respecto a la cabeza, no a las manos. Los puños quedan adelante y abajo de los ojos
+   como en una moto real (sentado erguido, brazos hacia adelante), aunque el manubrio físico esté más cerca del cuerpo.
+   Las manos virtuales se dibujan sobre los puños virtuales, así que no se nota la diferencia. */
+const VRP = { set: false, y: 0, t: 0 }, _Y = new THREE.Vector3(0, 1, 0), _f = new THREE.Vector3();
+function vrPose(psi){
+  const H = camera.position; if (H.y < 0.5) return false;        // todavía no hay pose de la cabeza
+  VRP.y = _k.y + CONFIG.VR_PUNOS_ABAJO - H.y;                     // la vía sube o baja para que los ojos queden a la altura de un motociclista
+  _f.set(0, 0, -1).applyAxisAngle(_Y, -psi);
+  const off = _k.clone().applyAxisAngle(_Y, -psi);
+  moto.rotation.y = -psi;
+  moto.position.set(H.x + _f.x * CONFIG.VR_PUNOS_ADELANTE - off.x, -VRP.y, H.z + _f.z * CONFIG.VR_PUNOS_ADELANTE - off.z);
+  VRP.set = true; return true;
+}
+function vrRecenter(){                                            // sin manubrio: la moto mira hacia donde miras
+  const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'), psi = -e.y;
+  HB.yawOff = psi; return vrPose(psi);
 }
 function hbCalibrate(){
   const r = hbRead(); if (!r) return false;
-  HB.psi0 = r.psi; HB.up0.copy(r.up); HB.cal = true; HB.active = true; HB.yawOff = r.psi;
-  moto.rotation.y = -r.psi;                                      // la moto virtual queda alineada con el manubrio real
-  const off = _k.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -r.psi);
-  moto.position.copy(r.mid).sub(off);                            // y los puños virtuales quedan donde están las manos
+  HB.psi0 = r.psi; HB.up0.copy(r.up); HB.up0L.copy(r.upL); HB.cal = true; HB.active = true; HB.yawOff = r.psi;
+  if (!(renderer.xr.isPresenting && vrPose(r.psi))) {             // sin pose de cabeza (pruebas en pantalla): puños en las manos
+    moto.rotation.y = -r.psi;
+    const off = _k.clone().applyAxisAngle(_Y, -r.psi);
+    moto.position.copy(r.mid).sub(off);
+  }
   return true;
 }
-function hbReset(){ Object.assign(HB, { active: false, cal: false, angle: 0, twist: 0, yawOff: 0 }); moto.position.set(0, 0, 0); moto.rotation.set(0, 0, 0); }
+function hbReset(){ Object.assign(HB, { active: false, cal: false, angle: 0, twist: 0, yawOff: 0 }); Object.assign(VRP, { set: false, y: 0, t: 0 }); moto.position.set(0, 0, 0); moto.rotation.set(0, 0, 0); }
 function hbApply(out){
   if (!HB.cal) return;
   const r = hbRead(); if (!r) { HB.lost += 1; return; } HB.lost = 0;
   HB.angle = clamp(wrapA(r.psi - HB.psi0), -0.7, 0.7);
   const dz = Math.abs(HB.angle) < 0.035 ? 0 : HB.angle - Math.sign(HB.angle) * 0.035;
   out.steer = clamp(out.steer + dz / 0.33, -1, 1);               // ~20° de manubrio = giro completo
-  _m.crossVectors(HB.up0, r.up);
-  HB.twist = Math.atan2(_m.dot(r.axis), HB.up0.dot(r.up));       // giro del puño derecho hacia el conductor
-  const tw = clamp((HB.twist - 0.06) / 0.55, 0, 1);
-  out.thr = Math.max(out.thr, tw);
+  const roll = (u0, u) => { _cr.crossVectors(u0, u); return Math.atan2(_cr.dot(r.axis), u0.dot(u)); };
+  // acelerador: solo cuenta lo que gira el puño derecho respecto al izquierdo. Así, girar o inclinar el manubrio
+  // (que mueve los dos controles por igual) no acelera la moto, y soltar el puño deja el acelerador en cero.
+  HB.twist = roll(HB.up0, r.up) - roll(HB.up0L, r.upL);
+  const tw = clamp((HB.twist - 0.12) / 0.5, 0, 1);
+  out.thr = Math.max(out.thr, tw < 0.06 ? 0 : tw);
 }
 
 /* ================= ENTRADA (Quest + teclado) ================= */
@@ -1926,7 +1956,8 @@ function readInput(){
   const ses = renderer.xr.getSession();
   if (ses) for (const src of ses.inputSources) {
     const gp = src.gamepad; if (!gp) continue;
-    const trig = gp.buttons[0]?.value || 0, grip = gp.buttons[1]?.value || 0;
+    const dzb = v => v < 0.12 ? 0 : (v - 0.12) / 0.88;          // zona muerta: un gatillo apenas rozado no acelera ni frena
+    const trig = dzb(gp.buttons[0]?.value || 0), grip = dzb(gp.buttons[1]?.value || 0);
     const ax = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
     if (src.handedness === 'right') { thr = Math.max(thr, trig); brk = Math.max(brk, grip); }
     else { brk = Math.max(brk, trig, grip); }
@@ -1934,11 +1965,11 @@ function readInput(){
     const k = src.handedness === 'left' ? 'L' : 'R', b4 = !!gp.buttons[4]?.pressed, b5 = !!gp.buttons[5]?.pressed;
     if (b4 && !prevBtn[k + 4]) { if (k === 'L') btnX = true; else btnA = true; sig = k === 'L' ? -1 : 1; }
     if (b5 && !prevBtn[k + 5]) sig = 0;
-    const b3 = !!gp.buttons[3]?.pressed; if (b3 && !prevBtn[k + 3] && CONTROL === 'manubrio') { if (hbCalibrate()) showMsg('Manubrio calibrado', '#2ec46b', 1.8, 'Centro guardado. Gira el puño derecho hacia ti para acelerar.'); }
+    const b3 = !!gp.buttons[3]?.pressed; if (b3 && !prevBtn[k + 3]) { if (CONTROL === 'manubrio') { if (hbCalibrate()) showMsg('Manubrio calibrado', '#2ec46b', 1.8, 'Centro guardado. Gira el puño derecho hacia ti para acelerar.'); } else if (vrRecenter()) showMsg('Posición centrada', '#2ec46b', 1.6, 'La moto quedó al frente de ti.'); }
     prevBtn[k + 4] = b4; prevBtn[k + 5] = b5; prevBtn[k + 3] = b3;
   }
   if (CONTROL === 'manubrio' && (ses || window.__hbTest)) { const o = { thr, steer }; hbApply(o); thr = o.thr; steer = o.steer; }
-  return { thr, brk, steer: clamp(steer, -1, 1), btnA, btnX, sig };
+  return { thr: thr < 0.05 ? 0 : thr, brk: brk < 0.05 ? 0 : brk, steer: clamp(steer, -1, 1), btnA, btnX, sig };
 }
 function buzz(intensity, ms){ const ses = renderer.xr.getSession(); if (!ses) return; for (const s of ses.inputSources) { try { s.gamepad?.hapticActuators?.[0]?.pulse?.(intensity, ms); } catch (e) {} } }
 // mirar alrededor con el mouse (solo en pantalla)
@@ -2035,26 +2066,44 @@ function drawDash(){
 function groupLog(lg){ const m = new Map(); for (const e of lg) { const g = m.get(e.text) || { ...e, n: 0, pen: 0 }; g.n++; g.pen += e.pen; m.set(e.text, g); } return [...m.values()]; }
 const lbl = e => `${e.text}${e.n > 1 ? ' x' + e.n : ''} (-${e.pen})`;
 const fmtT = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const grade = sc => sc >= 90 ? ['APTO · Excelente', '#2ec46b'] : sc >= 75 ? ['APTO', '#f39200'] : ['NO APTO', '#ff4d4d'];
+// Sin veredicto de apto / no apto: una valoración corta y observaciones de lo que hizo bien y lo que debe mejorar
+const grade = sc => sc >= 90 ? ['Muy bien', '#2ec46b', 'Conduces con criterio. Mantén estos hábitos en la vía.']
+  : sc >= 75 ? ['Vas bien', '#f39200', 'Vas por buen camino, pero corrige las observaciones antes de salir a la vía.']
+  : ['Tienes que mejorar', '#ff7a45', 'Repasa las observaciones y vuelve a hacer la prueba.'];
+function observaciones(r){
+  const keys = new Set(r.log.map(e => e.key)), bien = [];
+  if (r.peligros_total && r.peligros_superados === r.peligros_total) bien.push(MODE === 'city' ? 'Reaccionaste bien ante todos los peligros' : 'Superaste todas las pruebas');
+  else if (r.peligros_superados > 0) bien.push(`${MODE === 'city' ? 'Peligros' : 'Pruebas'} superados: ${r.peligros_superados} de ${r.peligros_total}`);
+  if (MODE === 'city' && r.maniobras_total && r.maniobras_ok === r.maniobras_total) bien.push('Direccionales y reductores bien usados');
+  if (MODE === 'city' && !keys.has('velocidad')) bien.push('Respetaste el límite de velocidad');
+  if (!keys.has('caida') && !keys.has('anden')) bien.push('Mantuviste el control de la moto');
+  if (r.teoria_total && r.teoria_ok === r.teoria_total) bien.push('Respondiste bien toda la parte teórica');
+  const mejorar = groupLog(r.log).map(e => ({ t: lbl(e), tip: TIPS[e.key] || '' }));
+  for (const q of (MODE === 'city' ? teo.qs : [])) if (q.wrong) mejorar.push({ t: 'Teoría: ' + q.q, tip: q.e });
+  return { bien, mejorar };
+}
 function drawResults(r){
-  const g = resG, [gt, gc] = grade(r.puntaje);
+  const g = resG, [gt, gc, resumen] = grade(r.puntaje), ob = observaciones(r);
   g.clearRect(0, 0, 1024, 640); g.fillStyle = 'rgba(5,10,19,0.95)'; rr(g, 6, 6, 1012, 628, 28); g.fill();
   g.fillStyle = '#f39200'; g.fillRect(6, 6, 390, 10); g.fillStyle = '#3092d0'; g.fillRect(396, 6, 622, 10);
   g.textAlign = 'right'; g.font = `300 26px ${FONT}`; g.fillStyle = '#7fc1ea'; g.fillText('Total', 890, 70); g.font = `800 26px ${FONT}`; g.fillStyle = '#fff'; g.fillText('Group', 975, 70); g.textAlign = 'left';
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   g.fillStyle = '#fff'; g.font = `800 56px ${FONTC}`; g.fillText('Resultado', 50, 88);
   g.fillStyle = '#a7adb4'; g.font = `400 30px ${FONT}`; g.fillText(r.nombre + (r.documento ? ' · ' + r.documento : ''), 50, 130);
-  g.fillStyle = gc; g.font = `800 170px ${FONTC}`; g.fillText(String(r.puntaje), 46, 300);
-  g.font = `700 44px ${FONT}`; g.fillText(gt, 300, 228);
-  g.fillStyle = '#d7dbe0'; g.font = `400 30px ${FONT}`; g.fillText(`Tiempo ${fmtT(r.tiempo_s)}  ·  ${r.lbl1} ${r.peligros_superados}/${r.peligros_total}  ·  ${r.lbl2} ${r.maniobras_ok}/${r.maniobras_total}`, 300, 280);
-  if (r.teoria_total) { g.fillStyle = '#9fd3ff'; g.font = `600 28px ${FONT}`; g.fillText(`Teoría ${r.teoria_ok}/${r.teoria_total}  ·  Práctica ${r.puntaje_practica}  ·  Nota final (70 % práctica + 30 % teoría)`, 300, 322); }
-  let y = 360;
-  if (notes.length) { g.font = `400 26px ${FONT}`; g.fillStyle = '#9fd3ff'; for (const n of notes) { g.fillText(n, 50, y); y += 32; } y += 14; }
-  g.fillStyle = '#f39200'; g.font = `700 30px ${FONT}`; g.fillText(r.log.length ? 'Para mejorar' : 'Sin infracciones. ¡Muy bien!', 50, y); y += 40;
-  g.font = `400 26px ${FONT}`; g.fillStyle = '#e8eaec';
-  const seen = new Set();
-  for (const e of groupLog(r.log)) { if (seen.has(e.key)) continue; const ls = wrapText(g, `${lbl(e)}: ${TIPS[e.key]}`, 920).slice(0, 2); if (y + ls.length * 34 > 585) break; seen.add(e.key); for (const l of ls) { g.fillText(l, 50, y); y += 34; } y += 8; }
-  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(`Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 610);
+  g.fillStyle = gc; g.font = `800 150px ${FONTC}`; g.fillText(String(r.puntaje), 46, 285);
+  g.font = `700 44px ${FONT}`; g.fillText(gt, 280, 200);
+  g.fillStyle = '#d7dbe0'; g.font = `400 26px ${FONT}`; wrapText(g, resumen, 700).slice(0, 2).forEach((l, i) => g.fillText(l, 280, 238 + i * 31));
+  g.fillStyle = '#9aa2aa'; g.font = `400 24px ${FONT}`; g.fillText(`Tiempo ${fmtT(r.tiempo_s)}  ·  ${r.lbl1} ${r.peligros_superados}/${r.peligros_total}  ·  ${r.lbl2} ${r.maniobras_ok}/${r.maniobras_total}`, 50, 330);
+  if (r.teoria_total) { g.fillStyle = '#9fd3ff'; g.font = `600 24px ${FONT}`; g.fillText(`Teoría ${r.teoria_ok}/${r.teoria_total}  ·  Práctica ${r.puntaje_practica}  ·  Nota = 70 % práctica + 30 % teoría`, 50, 362); }
+  let y = 410;
+  g.fillStyle = '#f39200'; g.font = `700 30px ${FONT}`; g.fillText('Observaciones', 50, y); y += 38;
+  g.font = `400 24px ${FONT}`;
+  if (ob.bien.length) { g.fillStyle = '#7fe0a5'; for (const l of wrapText(g, '✓ ' + ob.bien.join('  ·  '), 920).slice(0, 2)) { g.fillText(l, 50, y); y += 30; } y += 6; }
+  for (const n of notes) { if (y > 560) break; g.fillStyle = '#9fd3ff'; g.fillText(n, 50, y); y += 30; }
+  g.fillStyle = '#e8eaec';
+  if (!ob.mejorar.length) g.fillText('Sin infracciones en el recorrido.', 50, y);
+  for (const m of ob.mejorar) { const ls = wrapText(g, `• ${m.t}${m.tip ? ': ' + m.tip : ''}`, 920).slice(0, 2); if (y + ls.length * 30 > 588) break; for (const l of ls) { g.fillText(l, 50, y); y += 30; } y += 4; }
+  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(`Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 618);
   resT.needsUpdate = true;
 }
 
@@ -2091,6 +2140,7 @@ function teoStart(){
 function teoAnswer(k){
   if (state !== 'teoria' || teo.fb > 0 || teo.done > 0 || k < 0 || k > 2) return;
   const q = teo.qs[teo.i]; teo.ans = k; teo.sel = k;
+  q.wrong = !q.ops[k].ok;
   if (q.ops[k].ok) { teo.ok++; beep(880, 0.12); teo.fb = 2.4; } else { beep(240, 0.25); buzz(0.5, 150); teo.fb = 4.2; }
   teoDraw();
 }
@@ -2160,7 +2210,7 @@ function buildRun(){
   hz.traverse(o => { o.geometry?.dispose?.(); }); hz.clear();
   hazards.length = 0; obstacles.length = 0; log.length = 0; runMarks = [];
   penalty = 0; passed = 0; mPass = 0; mTotal = 0; hints.clear(); speedPen = 0; overT = 0; lastSpeedMsg = -99; arcFlags = [0, 0, 0, 0];
-  Object.assign(P, { dist: 0, s: START_S, d: LANE, v: 0, steer: 0, skid: 0, time: 0, signal: 0, sigOnT: 0, prevArc: -1, inOpp: false, arcOpp: [0, 0, 0, 0], pf: START_S + 1.1, bumpK: 0, lean: 0, leanV: 0, pitch: 0, pitchV: 0, heave: 0, heaveV: 0, lock: 0, slide: 0, spin: 0, fallT: 0, fallDir: 1, surf: null, latVf: 0, ax: 0, ay: 0, rearHit: 0, pr: START_S - 0.25 });
+  Object.assign(P, { dist: 0, s: START_S, d: LANE, v: 0, steer: 0, skid: 0, time: 0, signal: 0, sigOnT: 0, prevArc: -1, inOpp: false, arcOpp: [0, 0, 0, 0], pf: START_S + 1.1, bumpK: 0, lean: 0, leanV: 0, pitch: 0, pitchV: 0, heave: 0, heaveV: 0, lock: 0, slide: 0, spin: 0, fallT: 0, fallDir: 1, surf: null, psi: 0, stF: 0, dsdt: 0, curbT: -9, ax: 0, ay: 0, rearHit: 0, pr: START_S - 0.25 });
   clearSkids(); clearBodies();
   Object.assign(rear, { st: 'off', t: 0, cool: 0 }); rear.o.visible = false; Object.assign(cross, { st: 'off', done: true, cool: 0 }); cross.o.visible = false;
   staticObs.forEach(o => { o.done = false; });
@@ -2207,23 +2257,26 @@ function finish(){
     teoria_ok: MODE === 'city' ? teo.ok : '', teoria_total: MODE === 'city' ? teo.qs.length : '', tiempo_s: Math.round(P.time), peligros_superados: passed, peligros_total: hazards.length, maniobras_ok: mPass, maniobras_total: mTotal,
     infracciones: groupLog(log).map(lbl).join('; '), log: log.slice()
   };
+  r.valoracion = grade(r.puntaje)[0]; r.observaciones = observaciones(r).mejorar.map(m => m.t).join('; ');
   drawResults(r); resPanel.visible = renderer.xr.isPresenting; msg.t = 0;
   if (!renderer.xr.isPresenting) showResultsHTML(r);
   beep(660, 0.2); setTimeout(() => beep(990, 0.3), 220);
   sendResults(r);
 }
 function showResultsHTML(r){
-  const [gt, gc] = grade(r.puntaje);
+  const [gt, gc, resumen] = grade(r.puntaje), ob = observaciones(r);
   $('rName').textContent = r.nombre + (r.documento ? ' · ' + r.documento : '') + ' · ' + r.fecha;
-  $('rScore').textContent = r.puntaje; $('rScore').style.color = gc; $('rGrade').textContent = gt; $('rGrade').style.color = gc;
+  $('rScore').textContent = r.puntaje; $('rScore').style.color = gc; $('rGrade').textContent = gt; $('rGrade').style.color = gc; $('rResumen').textContent = resumen;
   $('lPass').textContent = r.lbl1 === 'Peligros' ? 'Peligros superados' : 'Pruebas superadas'; $('lMan').textContent = r.lbl2 === 'Maniobras' ? 'Maniobras correctas' : 'Conos bien pasados';
   $('rTitle').textContent = 'Resultado · ' + r.modo;
   $('rTeo').hidden = !r.teoria_total; $('rTeoV').textContent = r.teoria_total ? `${r.teoria_ok}/${r.teoria_total} · práctica ${r.puntaje_practica}` : '';
   $('rTime').textContent = fmtT(r.tiempo_s); $('rPass').textContent = `${r.peligros_superados}/${r.peligros_total}`; $('rMan').textContent = `${r.maniobras_ok}/${r.maniobras_total}`;
   const ol = $('rList'); ol.textContent = '';
-  if (!r.log.length) { const li = document.createElement('li'); li.textContent = 'Sin infracciones. ¡Muy bien!'; ol.append(li); }
-  for (const n of notes) { const li = document.createElement('li'); li.textContent = n; li.className = 'note'; ol.append(li); }
-  for (const e of groupLog(r.log)) { const li = document.createElement('li'); li.textContent = lbl(e); const sm = document.createElement('small'); sm.textContent = TIPS[e.key]; li.append(sm); ol.append(li); }
+  const add = (text, cls, tip) => { const li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls; if (tip) { const sm = document.createElement('small'); sm.textContent = tip; li.append(sm); } ol.append(li); };
+  for (const b of ob.bien) add(b, 'bien');
+  for (const n of notes) add(n, 'note');
+  if (!ob.mejorar.length) add('Sin infracciones en el recorrido.', 'bien');
+  for (const m of ob.mejorar) add(m.t, '', m.tip);
   $('res').hidden = false; $('hint').hidden = true;
 }
 function sendResults(r){
@@ -2254,11 +2307,11 @@ function step(dt){
     if (P.fallT > 0) { thr = 0; brk = 0; steer = 0; }
     if (P.skid > 0) { P.skid -= dt; thr = 0; P.d += Math.sin(P.time * 11) * 1.6 * dt; }
     const VMAX = CONFIG.MAX_KMH / 3.6, G = 9.8, mu = surfaceMu(), muG = mu * G;
-    // demanda lateral: curva de la calle + maniobra del conductor
-    const latV = steer * 2.4 * (0.3 + 0.7 * Math.min(1, P.v / 4)), pa0 = pathAt(P.s);
-    const ayCurve = pa0.arc >= 0 ? P.v * P.v / Math.max(4, pa0.r - P.d) : 0, ayMan = (latV - P.latVf) / 0.3 * 0.45 * Math.min(1, P.v / 6);
-    P.latVf += (latV - P.latVf) * Math.min(1, dt / 0.3);
-    const ay = ayCurve + ayMan; P.ay = ay;
+    // dirección: la moto conserva su rumbo y solo gira cuando el conductor gira el manubrio (sin ayudas en las esquinas)
+    const pa0 = pathAt(P.s);
+    P.stF += (steer - P.stF) * Math.min(1, dt / 0.12);                            // respuesta del manubrio
+    const yawR = P.stF * Math.min(P.v * 0.6, 1.25);                                // velocidad de giro de la moto (rad/s)
+    const ay = P.v * yawR; P.ay = ay;                                              // aceleración lateral real del giro
     // longitudinal: motor, frenos y círculo de fricción
     const drive = thr * 3.4 * (1 - P.v / VMAX), brakeReq = brk * 8.2, drag = thr < 0.05 ? 0.7 : 0.03 * P.v;
     const axMax = Math.sqrt(Math.max(0, muG * muG - ay * ay));
@@ -2268,7 +2321,11 @@ function step(dt){
     else { P.lock = Math.max(0, P.lock - dt * 5); a = drive - brakeReq - drag; }
     if (drive > muG * 0.85 && P.v < 12 && P.fallT <= 0) { P.spin = Math.min(1, P.spin + dt * 3); a = muG * 0.6 - drag; } else P.spin = Math.max(0, P.spin - dt * 4);
     P.ax = a; P.v = clamp(P.v + a * dt, 0, VMAX);
-    P.d += latV * dt;
+    // la calle gira por debajo de la moto: si no giras en la esquina, sigues derecho y te sales
+    const kr = pa0.arc >= 0 ? Math.max(3, pa0.r - P.d) : 0, vf = P.v * Math.cos(P.psi);
+    P.psi = clamp(P.psi + (yawR - (kr ? vf / kr : 0)) * dt, -1.3, 1.3);
+    P.d += P.v * Math.sin(P.psi) * dt;
+    P.dsdt = kr ? vf * pa0.r / kr : vf;                                            // avance a lo largo de la calle
     if (P.lock > 0.2) P.d += Math.sin(P.time * 9) * 0.6 * P.lock * dt;            // la moto culea al bloquear
     // pérdida de adherencia lateral
     if (Math.abs(ay) > muG * 1.05 && P.v > 5 && P.fallT <= 0) { P.slide += dt; P.d -= Math.sign(ay) * (1 + P.slide * 3) * dt; } else P.slide = Math.max(0, P.slide - dt * 2);
@@ -2282,10 +2339,9 @@ function step(dt){
     P.pitchV += ((pitchT - P.pitch) * 150 - P.pitchV * 15) * dt; P.pitch += P.pitchV * dt;
     P.heaveV += (-P.heave * 170 - P.heaveV * 13) * dt + (Math.random() - 0.5) * Math.min(P.v, 14) * 0.05 * dt * 60 * 0.02; P.heave += P.heaveV * dt;
     if (P.rearHit > 0) { const before = P.rearHit; P.rearHit -= P.v * dt; if (before > 0 && P.rearHit <= 0) { const f = clamp(P.v / 7, 0.3, 1.8); P.pitchV += 0.9 * f; P.heaveV -= 0.5 * f; } }
-    if (P.fallT > 0) { P.fallT -= dt; if (P.fallT <= 0) { P.lean = P.leanV = 0; P.v = 0; P.lock = P.slide = 0; P.d = clamp(P.d, -2.5, 4.5); showMsg('Levantaste la moto', '#FFC72C', 2.2, 'Revisa espejos y arranca de nuevo con cuidado.'); } }
+    if (P.fallT > 0) { P.fallT -= dt; if (P.fallT <= 0) { P.lean = P.leanV = 0; P.v = 0; P.lock = P.slide = 0; P.psi = 0; P.stF = 0; P.d = clamp(P.d, -2.5, 4.5); showMsg('Levantaste la moto', '#FFC72C', 2.2, 'Revisa espejos y arranca de nuevo con cuidado.'); } }
     const pa = pathAt(P.s);
     if (MODE === 'city') {
-    if (pa.arc >= 0) P.d -= P.v * P.v / Math.max(4, pa.r - P.d) * 0.12 * dt;  // la curva te saca un poco hacia afuera: hay que girar
     if (inp.sig != null) setSignal(inp.sig === P.signal ? 0 : inp.sig);
     if (P.signal && Math.floor(P.time / 0.4) !== Math.floor((P.time - dt) / 0.4)) click();
     if (P.signal && P.time - P.sigOnT > 15) setSignal(0);
@@ -2302,11 +2358,20 @@ function step(dt){
     }
     if (P.inOpp && P.d > 1.0) { P.inOpp = false; if (P.signal === -1) setSignal(0); }
     P.prevArc = pa.arc;
-    if (pa.arc < 0 && distToArc(P.s) < 45 && distToArc(P.s) > 20) hint('curva' + nextArcIdx(P.s) % 2, 'Esquina a la derecha', 'Pon la direccional derecha (E o botón A), baja la velocidad y gira con el joystick (o D).');
+    if (pa.arc < 0 && distToArc(P.s) < 45 && distToArc(P.s) > 20) hint('curva' + nextArcIdx(P.s) % 2, 'Esquina a la derecha', 'Direccional derecha (E o botón A), baja la velocidad y gira el manubrio a tiempo: la moto no gira sola.');
     } else if (inp.sig != null) setSignal(inp.sig === P.signal ? 0 : inp.sig);
     const dMin = MODE === 'city' ? -3.1 : -4.3, dMax = MODE === 'city' ? 5.6 : 4.3;
-    if (P.d < dMin || P.d > dMax) { P.d = clamp(P.d, dMin, dMax); edgeT += dt; if (edgeT > 0.35 && P.v > 2) { buzz(0.3, 60); edgeT = 0; } }
-    P.dist += P.v * dt; P.time += dt; syncS();
+    if (P.d < dMin || P.d > dMax) {
+      const side = P.d > dMax ? 1 : -1, vIn = P.v * Math.sin(P.psi) * side;      // velocidad con la que llegas al borde
+      P.d = clamp(P.d, dMin, dMax);
+      if (vIn > 0.05) {
+        if (MODE === 'city' && vIn > 2.2 && P.fallT <= 0) caida('Te saliste de la vía y chocaste contra el andén');
+        else if (vIn > 0.7 && P.fallT <= 0) { P.v *= 0.55; buzz(0.8, 160); if (MODE === 'city' && P.time - (P.curbT || -9) > 3) { P.curbT = P.time; infraction('anden', 'Te saliste de la vía y golpeaste el andén', 5); } }
+        P.psi *= 0.3;                                                            // el borde endereza la moto contra él
+      }
+      edgeT += dt; if (edgeT > 0.35 && P.v > 2) { buzz(0.3, 60); edgeT = 0; }
+    }
+    P.dist += P.dsdt * dt; P.time += dt; syncS();
     if (MODE === 'city') for (const o of [...obstacles, ...staticObs]) if (Math.abs(P.d - o.d) < o.hw + 0.38 && Math.abs(sdiff(o.s, P.s + 0.5)) < o.hl + 0.9) { pushBack(o.s, o.hl); if (!o.done) { o.done = true; infraction('estacionado', 'Chocaste un vehículo estacionado', 10); } }
     const kmh = P.v * 3.6;
     if (MODE === 'city' && kmh > CONFIG.SPEED_LIMIT_KMH + 1) { overT += dt; if (overT >= 2) { overT -= 2; if (speedPen < 12) { speedPen += 2; const q = P.time - lastSpeedMsg < 6; if (!q) lastSpeedMsg = P.time; infraction('velocidad', `Exceso de velocidad (límite ${CONFIG.SPEED_LIMIT_KMH} km/h)`, 2, q); } } }
@@ -2338,8 +2403,9 @@ function caida(motivo){
   infraction('caida', motivo, 15); thud(); buzz(1, 500); flash.material.opacity = 0.7;
 }
 function render(dt){
-  const w = world(P.s, P.d); rig.position.set(w.x, 0, w.z); rig.rotation.y = yawOf(w.th) + HB.yawOff;
-  let dth = w.th - lastTh; dth = Math.atan2(Math.sin(dth), Math.cos(dth)); lastTh = w.th;
+  const w = world(P.s, P.d), hd = w.th + (P.psi || 0);                // rumbo real de la moto (calle + desvío del conductor)
+  rig.position.set(w.x, 0, w.z); rig.rotation.y = yawOf(hd) + HB.yawOff;
+  let dth = hd - lastTh; dth = Math.atan2(Math.sin(dth), Math.cos(dth)); lastTh = hd;
   const yawRate = Math.abs(dth) / Math.max(dt, 1e-3);
   P.bumpK = Math.max(0, P.bumpK - dt * 3);
   const xr = renderer.xr.isPresenting;
@@ -2349,12 +2415,13 @@ function render(dt){
     rig.position.y = P.heave + Math.max(0, 0.45 - 1.32 * Math.cos(roll));          // los ojos nunca quedan por debajo del piso
     moto.rotation.set(P.pitch, moto.rotation.y, -P.steer * 0.05);
   } else {                                     // en VR el horizonte no se mueve (evita mareo); el manubrio real manda
-    rig.rotation.z = 0; rig.position.y = P.heave * 0.5;
+    rig.rotation.z = 0; rig.position.y = VRP.y + P.heave * 0.5;
+    if (!VRP.set && (VRP.t += dt) > 0.6) vrPose(HB.cal ? HB.psi0 : 0);   // primera ubicación al entrar en VR
     if (!HB.active) moto.rotation.set(P.pitch * 0.5, moto.rotation.y, -P.lean * 0.3 - P.steer * 0.05);
     if (P.fallT > 0) vig.material.opacity = 0.95;
   }
   front.position.y = 0.95 + Math.min(0, P.pitch) * 0.8;          // la barra de suspensión se comprime al frenar
-  if (rain.visible) { const yw = yawOf(w.th); updateRain(dt, w.x, w.z, -Math.sin(yw) * P.v, -Math.cos(yw) * P.v); }
+  if (rain.visible) { const yw = yawOf(hd); updateRain(dt, w.x, w.z, -Math.sin(yw) * P.v, -Math.cos(yw) * P.v); }
   wxAudio(rain.visible ? 1 : 0, state === 'play' ? Math.max(P.lock, Math.min(1, P.slide * 3), P.spin * 0.7) * Math.min(1, P.v / 4) : 0);
   if (CONFIG.SHADOWS) followSun(rig.position);
   SKY.position.set(rig.position.x, 0, rig.position.z); MTN.position.x = rig.position.x; MTN.position.z = rig.position.z; SUND.position.copy(SUND.userData.dir).multiplyScalar(270).add(SKY.position); SUND.lookAt(SKY.position);
@@ -2424,7 +2491,7 @@ if (chk) chk.checked = HQ;
 chk?.addEventListener('change', () => { try { localStorage.setItem('msvr_hq', chk.checked ? '1' : '0'); } catch (e) {} location.reload(); });
 applyShadows(moto); applyShadows(lifeG); opp.forEach(o => applyShadows(o.car)); applyShadows(rear.o); applyShadows(cross.o);
 buildRun();
-window.__game = { P, teo, teoAnswer, caida, camera, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
+window.__game = { P, teo, teoAnswer, caida, camera, vrPose, VRP, observaciones, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
 </body>

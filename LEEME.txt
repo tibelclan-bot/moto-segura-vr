@@ -9,7 +9,9 @@ Contenido
 - sw.js ................. guarda el juego en las gafas para abrirlo sin internet
 - icons/ ................ íconos
 
-Publicarlo (una sola vez, desde un computador)
+Dirección publicada: https://tibelclan-bot.github.io/moto-segura-vr/
+
+Publicarlo en otra cuenta (opcional, desde un computador)
 1. Crear una cuenta gratis en github.com y un repositorio nuevo (por ejemplo "moto-vr").
 2. Subir TODOS los archivos de esta carpeta (Add file > Upload files), respetando las subcarpetas.
 3. Settings > Pages > Branch: main / root > Save. En 1–2 minutos queda en
@@ -21,16 +23,25 @@ Usarlo en las Meta Quest (sin computador)
 3. Escribir el nombre del conductor, elegir modo y control, y tocar "Entrar en VR".
    - Prueba teórico-práctica en ciudad: primero 5 preguntas de norma (gira el manubrio o el joystick
      para elegir y aprieta el gatillo o A para responder), luego el recorrido. Nota final = 70 % práctica + 30 % teoría.
+4. La moto NO gira sola en las esquinas: hay que bajar la velocidad y girar el manubrio a tiempo.
+   Si no se gira, la moto sigue derecho, invade el carril contrario y choca con el andén.
+5. Al final no sale "apto / no apto": sale el puntaje, una valoración (Muy bien · Vas bien · Tienes que mejorar)
+   y las observaciones de lo que hizo bien y lo que debe mejorar, incluidas las preguntas de teoría falladas.
 
 Manubrio con sensores
 - Montar los dos controles en las puntas del manubrio (izquierdo a la izquierda, derecho a la derecha).
-- Durante la cuenta regresiva (5 s) dejar el manubrio centrado y el puño suelto: ahí se calibra.
+- Durante la cuenta regresiva (5 s) sentarse derecho, con el manubrio centrado y el puño suelto: ahí se calibra.
+- La moto se ubica en postura de motociclista: los puños virtuales quedan unos 60 cm adelante y 50 cm abajo de los
+  ojos, aunque el manubrio físico esté más cerca. Las manos se ven sobre los puños de la moto.
 - Girar el manubrio = dirección. Girar el puño derecho hacia uno = acelerar (o gatillo derecho).
+  Solo acelera el giro del puño derecho: girar o inclinar el manubrio no acelera, y al soltar el puño la moto desacelera.
 - Gatillo izquierdo o grips = frenar. X / A = direccionales. Clic en el joystick = recalibrar.
+- Con "Controles en la mano": clic en el joystick = poner la moto al frente de donde está mirando.
 - Al terminar: gatillo o A = repetir; X = cambiar entre la prueba en ciudad y la pista de maniobras.
 
 Guardar resultados en Google Sheets (opcional)
 - Ver apps-script-resultados.gs y pegar la URL /exec en CONFIG.RESULTS_URL dentro de index.html.
+- Columnas nuevas al final: Valoración y Observaciones (las hojas que ya existen se completan solas).
 
 Créditos de gráficos (licencia CC0, uso comercial libre, sin atribución obligatoria)
 - Cielo: "Kloofendal 48d Partly Cloudy (Pure Sky)" de Poly Haven.

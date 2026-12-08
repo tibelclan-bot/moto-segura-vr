@@ -12,7 +12,8 @@ Prueba teórico-práctica de seguridad vial en moto para **Meta Quest** (WebXR).
 
 ## Contenido
 - 5 preguntas de norma (Ley 769 de 2002, Ley 2251 de 2022) y recorrido práctico por la ciudad.
-- Nota final: 70 % práctica + 30 % teoría.
+- Nota final: 70 % práctica + 30 % teoría, con observaciones de lo que hizo bien y lo que debe mejorar (sin apto / no apto).
+- La moto no gira sola: en las esquinas hay que girar el manubrio a tiempo.
 - `apps-script-resultados.gs`: script opcional para recibir los resultados en Google Sheets.
 
 Ver `LEEME.txt` para instrucciones completas.
