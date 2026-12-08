@@ -61,6 +61,18 @@ Avisos de empresas
 - Los nombres de clientes (Banco W, Colmena Seguros, Seguros Bolívar, Supermotos, Movistar, Sociedad Portuaria
   Aguadulce) aparecen como avisos de texto. Si cada cliente entrega su logo oficial y autoriza su uso, se pueden poner.
 
+Solo manos (sin controles)
+- Las gafas leen tus manos sobre el manubrio (el del simulador, o uno imaginario):
+  girar el manubrio = dirección · mano derecha hacia ti = acelerar · índice y medio en la maneta = frenar ·
+  pulgar izquierdo a un lado = direccional.
+- Antes: en la Configuración de las gafas busca "seguimiento de manos", actívalo y activa también el cambio
+  automático entre manos y controles. Deja los controles a un lado: las gafas pasan a tus manos.
+- La primera vez, al entrar en VR, una guía de 8 pasos aprende tu agarre, cuánto giras el acelerador y cuánto
+  se doblan tus dedos al poner y al apretar la maneta. Queda guardado; "Calibrar manos de nuevo" la repite.
+- En cada recorrido, durante la cuenta regresiva, agarra el manubrio derecho y quieto: ahí toma el centro.
+- Si las gafas dejan de ver tus manos, la moto deja de acelerar (aviso "No veo tus manos").
+- Funciona mejor con buena luz, mangas cortas y sin anillos grandes. Las manos deben quedar a la vista de las gafas.
+
 Manubrio de simulador por USB (por ejemplo, Honda RS Controller)
 - Sirve cualquier manubrio que el computador reconozca como "control de juego".
 - Conéctelo por USB, elija "Manubrio de simulador (USB)" y toque "Configurar manubrio de simulador".

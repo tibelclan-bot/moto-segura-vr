@@ -126,6 +126,8 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
       <button class="ctrl mode" role="radio" aria-checked="true" data-ctrl="manubrio"><b>Manubrio con sensores</b><small>Controles montados en el manubrio: girar = dirección, puño derecho = acelerador</small></button>
       <button class="ctrl mode" role="radio" aria-checked="false" data-ctrl="joystick"><b>Controles en la mano</b><small>Gatillos para acelerar y frenar, joystick para girar</small></button>
       <button class="ctrl mode" role="radio" aria-checked="false" data-ctrl="simulador"><b>Manubrio de simulador (USB)</b><small id="simTag">Honda RS Controller u otro que el equipo reconozca como control de juego</small></button>
+      <button class="ctrl mode" role="radio" aria-checked="false" data-ctrl="manos"><b>Solo manos (sin controles)</b><small id="manosTag">Las gafas leen tus manos: la primera vez se calibra adentro</small></button>
+      <button class="mode simcfg" id="btnManos" type="button"><b>Calibrar manos de nuevo</b><small>La próxima vez que entres en VR te guía paso a paso</small></button>
       <button class="mode simcfg" id="btnSim" type="button"><b>Configurar manubrio de simulador</b><small>Enseñarle al juego el manubrio, el acelerador, los frenos y las direccionales</small></button>
     </div>
     <div class="btns">
@@ -135,11 +137,12 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     </div>
     <div class="ctl">
       <div><h3>Meta Quest</h3><ul><li>Manubrio: gíralo para girar la moto</li><li>Puño derecho hacia ti o gatillo derecho: acelerar</li><li>Gatillo izquierdo o grips: frenar</li><li>X / A: direccionales · B/Y apaga</li><li>Clic en el joystick: recalibrar el manubrio</li></ul></div>
+      <div><h3>Solo manos</h3><ul><li>Agarra el manubrio: girarlo = dirección</li><li>Mano derecha hacia ti = acelerar</li><li>Índice y medio en la maneta = frenar</li><li>Pulgar izquierdo a un lado = direccional</li><li>Buena luz en el cuarto y mangas cortas</li></ul></div>
       <div><h3>Manubrio de simulador</h3><ul><li>Conéctelo por USB y configúrelo una vez con el botón de arriba</li><li>Acelerador a fondo: confirmar respuesta o repetir</li><li>Direccional derecha / izquierda: repetir / cambiar de prueba</li></ul></div>
       <div><h3>Teclado</h3><ul><li>W o flecha arriba: acelerar</li><li>S, flecha abajo o espacio: frenar</li><li>A / D o flechas: girar y moverse</li><li>Q / E: direccionales</li><li>Enter: repetir · Esc: menú</li></ul></div>
     </div>
     <div id="err"></div>
-    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 15</div>
+    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 16</div>
     <details class="cred"><summary>Créditos de modelos 3D</summary>
       Vehículos (CC BY 4.0, simplificados y re-texturizados para Quest): «Chevrolet Spark» de BHP3D (modelo original: Harrison David); «2009 Dacia Logan» de Dave Love (Tyler_Dave); «Free Mazda 6 Sedan 2011» de 3D Piece; «Taxi 2» de solid3DDD; «Generic Town Bus» de own.guest — todos en sketchfab.com.
       Cielo, texturas y objetos urbanos: Poly Haven y ambientCG (CC0). Los nombres de empresas clientes se muestran solo como referencia de entorno.
@@ -1209,8 +1212,10 @@ const mirrors = [-1, 1].map(sx => {
 });
 // guantes que siguen los controles en VR
 const gloveGeo = new THREE.CapsuleGeometry(0.042, 0.07, 4, 10).rotateX(Math.PI / 2);
+// manos rastreadas por las gafas (modo "Solo manos"): cada articulación queda en coordenadas del rig
+const HANDS = [0, 1].map(i => { const h = renderer.xr.getHand(i); h.userData.hand = null; h.addEventListener('connected', e => { h.userData.hand = e.data.handedness; }); h.addEventListener('disconnected', () => { h.userData.hand = null; }); rig.add(h); return h; });
 const GRIPS = [];
-for (let i = 0; i < 2; i++) { const grip = renderer.xr.getControllerGrip(i); GRIPS.push(grip); grip.addEventListener('connected', e => { grip.userData.hand = e.data.handedness; }); grip.addEventListener('disconnected', () => { grip.userData.hand = null; }); const gl = new THREE.Mesh(gloveGeo, PM.glove); gl.position.set(0, -0.01, 0.03); grip.add(gl); const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.04, 2, 6), PM.glove); th.position.set(i ? -0.035 : 0.035, 0.015, -0.02); th.rotation.x = Math.PI / 2; grip.add(th); rig.add(grip); }
+for (let i = 0; i < 2; i++) { const grip = renderer.xr.getControllerGrip(i); GRIPS.push(grip); grip.addEventListener('connected', e => { grip.userData.hand = e.data.handedness; grip.userData.isHand = !!e.data.hand; }); grip.addEventListener('disconnected', () => { grip.userData.hand = null; }); const gl = new THREE.Mesh(gloveGeo, PM.glove); gl.position.set(0, -0.01, 0.03); grip.add(gl); const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.04, 2, 6), PM.glove); th.position.set(i ? -0.035 : 0.035, 0.015, -0.02); th.rotation.x = Math.PI / 2; grip.add(th); rig.add(grip); }
 function mergeByMaterial(group, keep){
   const byMat = new Map();
   for (const c of [...group.children]) { if (!c.isMesh || keep.has(c)) continue; c.updateMatrix(); const g = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()).applyMatrix4(c.matrix); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!byMat.has(c.material)) byMat.set(c.material, []); byMat.get(c.material).push(g); group.remove(c); }
@@ -1910,7 +1915,7 @@ const HB = { active: false, cal: false, psi0: 0, up0: new THREE.Vector3(), up0L:
 const _a = new THREE.Vector3(), _u = new THREE.Vector3(), _uL = new THREE.Vector3(), _cr = new THREE.Vector3(), _m = new THREE.Vector3(), _k = new THREE.Vector3(0, 1.01, -0.62);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 function hbRead(){
-  const Lg = GRIPS.find(g => g.userData.hand === 'left' && g.visible), Rg = GRIPS.find(g => g.userData.hand === 'right' && g.visible);
+  const Lg = GRIPS.find(g => g.userData.hand === 'left' && g.visible && !g.userData.isHand), Rg = GRIPS.find(g => g.userData.hand === 'right' && g.visible && !g.userData.isHand);
   if (!Lg || !Rg) return null;
   const dx = Rg.position.x - Lg.position.x, dy = Rg.position.y - Lg.position.y, dz = Rg.position.z - Lg.position.z;
   if (Math.hypot(dx, dz) < 0.22) return null;                    // manos muy juntas: no está tomando el manubrio
@@ -1978,6 +1983,143 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && state !== 'menu') e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+/* ================= SOLO MANOS (seguimiento de manos de las Quest) =================
+   Las gafas entregan 25 articulaciones por mano. Con el manubrio agarrado (real o imaginario):
+   - dirección: ángulo de la línea entre las dos manos, como con los controles montados;
+   - acelerador: lo que rota la mano derecha alrededor del manubrio, comparada con la izquierda
+     (girar o inclinar el manubrio mueve las dos por igual y no acelera);
+   - freno: índice y medio de la mano derecha sobre la maneta; se aprende en la calibración cuánto
+     se doblan al ponerlos y al apretar, así sirve para la maneta de cualquier simulador;
+   - direccionales: pulgar izquierdo hacia un lado u otro (opcional).
+   Todo se suaviza (el seguimiento de manos va a 30 Hz) y, si las gafas dejan de ver las manos,
+   el acelerador se corta solo. */
+const MANOS = { cal: null, ses: null, wiz: null, next: null, recal: false, angle: 0, st: { steer: 0, thr: 0, brk: 0, lostT: 0, msgT: 0, palanca: false, sigPrev: 0, t: 0, still: null } };
+try { MANOS.cal = JSON.parse(localStorage.getItem('msvr_manos') || 'null'); } catch (e) { MANOS.cal = null; }
+const manosVR = () => renderer.xr.isPresenting || !!window.__handTest;
+const _hm = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3() };
+const H_REQ = ['wrist', 'thumb-tip', 'index-finger-metacarpal', 'middle-finger-metacarpal', 'pinky-finger-metacarpal'].concat(...['index', 'middle', 'ring', 'pinky'].map(f => [`${f}-finger-phalanx-proximal`, `${f}-finger-phalanx-intermediate`, `${f}-finger-phalanx-distal`]), 'ring-finger-metacarpal');
+function handJ(side){                                         // articulaciones de una mano (coordenadas del rig) o null si no se ve
+  if (window.__handTest) return window.__handTest(side);
+  const h = HANDS.find(x => x.userData.hand === side); if (!h) return null;
+  const j = h.joints; for (const n of H_REQ) if (!j[n] || !j[n].visible) return null;
+  return n => j[n].position;
+}
+function fingerFlex(g, f){                                    // flexión del nudillo + la articulación media (radianes)
+  const m = g(`${f}-finger-metacarpal`), p = g(`${f}-finger-phalanx-proximal`), i = g(`${f}-finger-phalanx-intermediate`), d = g(`${f}-finger-phalanx-distal`);
+  const v1 = _hm.a.subVectors(p, m).normalize(), v2 = _hm.b.subVectors(i, p).normalize(), v3 = _hm.c.subVectors(d, i).normalize();
+  return Math.acos(clamp(v1.dot(v2), -1, 1)) + Math.acos(clamp(v2.dot(v3), -1, 1));
+}
+function handFeat(side){
+  const g = handJ(side); if (!g) return null;
+  const p = new THREE.Vector3().addVectors(g('index-finger-phalanx-proximal'), g('pinky-finger-phalanx-proximal')).multiplyScalar(0.5);   // línea de nudillos
+  const across = _hm.d.subVectors(g('pinky-finger-metacarpal'), g('index-finger-metacarpal')), along = _hm.e.subVectors(g('middle-finger-metacarpal'), g('wrist'));
+  const n = new THREE.Vector3().crossVectors(along, across).normalize();               // normal del dorso de la mano
+  return { p, n, fIM: (fingerFlex(g, 'index') + fingerFlex(g, 'middle')) / 2, thumb: g('thumb-tip').clone() };
+}
+function manosRoll(u0, u, axis){                               // giro de u respecto a u0 alrededor del eje del manubrio
+  const a = _hm.a.copy(u0).addScaledVector(axis, -u0.dot(axis)).normalize(), b = _hm.b.copy(u).addScaledVector(axis, -u.dot(axis)).normalize();
+  return Math.atan2(_hm.c.crossVectors(a, b).dot(axis), a.dot(b));
+}
+function manosPair(){ const L = handFeat('left'), R = handFeat('right'); if (!L || !R) return null; const ax = new THREE.Vector3().subVectors(R.p, L.p); const w = Math.hypot(ax.x, ax.z); if (w < 0.22 || w > 1.3) return null; ax.normalize(); return { L, R, ax, psi: Math.atan2(R.p.z - L.p.z, R.p.x - L.p.x) }; }
+function manosStill(pr, dt, need){                             // manos quietas durante "need" segundos
+  const st = MANOS.st;
+  if (!pr) { st.still = null; return false; }
+  const k = [pr.L.p.x, pr.L.p.y, pr.L.p.z, pr.R.p.x, pr.R.p.y, pr.R.p.z];
+  if (!st.still || k.some((v, i) => Math.abs(v - st.still.k[i]) > 0.02)) { st.still = { k, t: 0 }; return false; }
+  st.still.t += dt; return st.still.t >= need;
+}
+function manosRest(pr){                                        // guarda la posición de agarre de esta sesión
+  pr = pr || manosPair(); if (!pr) return false;
+  const lat = pr.L.thumb.clone().sub(pr.L.p).dot(pr.ax);
+  MANOS.ses = { psi0: pr.psi, nL0: pr.L.n.clone(), nR0: pr.R.n.clone(), s0: lat };
+  Object.assign(MANOS.st, { steer: 0, thr: 0, brk: 0, palanca: false, sigPrev: 0 });
+  HB.yawOff = pr.psi; if (renderer.xr.isPresenting) vrPose(pr.psi); else { moto.rotation.y = -pr.psi; }
+  return true;
+}
+function manosTwist(pr){ const s = MANOS.ses; return manosRoll(s.nR0, pr.R.n, pr.ax) - manosRoll(s.nL0, pr.L.n, pr.ax); }
+function manosBrake(fIM){
+  const c = MANOS.cal, st = MANOS.st;
+  if (c.brakeMode === 'palanca') {
+    const span = c.flexPull - c.flexCover, sg = Math.sign(span) || 1;
+    if (!st.palanca && Math.abs(fIM - c.flexCover) < 0.35 * Math.abs(span) + 0.1) st.palanca = true;               // los dedos llegaron a la maneta
+    if (st.palanca && (fIM - c.flexPull) * sg > 0.5 * Math.abs(c.flexGrip - c.flexPull) + 0.08) st.palanca = false; // volvieron a agarrar el puño
+    return st.palanca ? clamp((fIM - c.flexCover) / span, 0, 1) : 0;
+  }
+  const v = clamp((c.flexGrip - fIM) / ((c.flexGrip - c.flexCover) || 1), 0, 1);                                    // sin maneta: estirar los dedos = frenar
+  return v < 0.15 ? 0 : (v - 0.15) / 0.85;
+}
+function manosRead(dt){
+  const c = MANOS.cal, st = MANOS.st; if (!c) return null;
+  const pr = manosPair();
+  if (!MANOS.ses) { if (manosStill(pr, dt, 0.8)) manosRest(pr); return { steer: 0, thr: 0, brk: 0, sig: null, lost: !pr, wait: true }; }
+  if (!pr) {                                                   // no ve las manos: corta acelerador, suelta la dirección poco a poco
+    st.lostT += dt; st.thr = 0; st.steer *= Math.max(0, 1 - dt * 2.5); st.brk = Math.max(0, st.brk - dt * 1.5);
+    return { steer: st.steer, thr: 0, brk: st.brk, sig: null, lost: st.lostT > 0.4 };
+  }
+  st.lostT = 0;
+  const a = clamp(wrapA(pr.psi - MANOS.ses.psi0), -0.7, 0.7); MANOS.angle += (a - MANOS.angle) * Math.min(1, dt / 0.06);
+  const dz = Math.abs(MANOS.angle) < 0.04 ? 0 : MANOS.angle - Math.sign(MANOS.angle) * 0.04;
+  st.steer = clamp(dz / 0.33, -1, 1);
+  const tw = manosTwist(pr) * (c.thrSign || 1), tz = 0.08, t = clamp((tw - tz) / Math.max(0.15, (c.thrMax || 0.5) - tz), 0, 1);
+  st.thr += (t - st.thr) * Math.min(1, dt / 0.08);
+  st.brk += (manosBrake(pr.R.fIM) - st.brk) * Math.min(1, dt / 0.07);
+  let sig = null;
+  if (c.dL && c.dR) {
+    const rel = pr.L.thumb.clone().sub(pr.L.p).dot(pr.ax) - MANOS.ses.s0, l = rel / c.dL, r = rel / c.dR;
+    const now = l > 0.6 ? -1 : r > 0.6 ? 1 : (l < 0.3 && r < 0.3 ? 0 : st.sigPrev);
+    if (now !== 0 && now !== st.sigPrev) sig = now; st.sigPrev = now;
+  }
+  return { steer: st.steer, thr: st.thr < 0.04 ? 0 : st.thr, brk: st.brk < 0.04 ? 0 : st.brk, sig, lost: false };
+}
+/* --- calibración guiada dentro de las gafas (la primera vez, o con "Calibrar manos de nuevo") --- */
+const MANOS_PASOS = [
+  { k: 'agarre', t: 'Agarra el manubrio con las dos manos', d: 'Quieto 2 segundos: acelerador suelto, dedos en el puño.' },
+  { k: 'acel',   t: 'Gira el acelerador a fondo y sostenlo', d: 'Como en una moto: el puño derecho hacia ti.' },
+  { k: 'soltar', t: 'Suelta el acelerador', d: '' },
+  { k: 'cubrir', t: 'Pon dos dedos sobre la maneta del freno', d: 'Índice y medio, sin apretar todavía.' },
+  { k: 'apretar',t: 'Aprieta el freno a fondo y sostenlo', d: 'Si no hay maneta, cierra los dos dedos hacia la palma.' },
+  { k: 'volver', t: 'Vuelve a agarrar el puño', d: '' },
+  { k: 'dirL',   t: 'Direccional izquierda', d: 'Mueve el pulgar izquierdo hacia la izquierda y sostenlo. Si no quieres usarla, espera.' },
+  { k: 'dirR',   t: 'Direccional derecha', d: 'Mueve el pulgar izquierdo hacia la derecha y sostenlo.' },
+];
+function manosWizStart(next){ MANOS.next = next; MANOS.wiz = { i: 0, t: 0, msgT: 0, peak: 0, cal: { ...(MANOS.cal || {}) } }; MANOS.ses = null; MANOS.st.still = null; }
+function manosWizStep(dt){
+  const w = MANOS.wiz; if (!w) return;
+  const P_ = MANOS_PASOS[w.i], pr = manosPair(), c = w.cal; w.t += dt; w.msgT -= dt;
+  let live = pr ? '' : 'No veo tus dos manos: ponlas sobre el manubrio, a la vista de las gafas.', done = false;
+  const val = pr && MANOS.ses ? { tw: manosTwist(pr), f: pr.R.fIM } : null;
+  const hold = (cond, need) => { if (cond) { w.h = (w.h || 0) + dt; return w.h >= need; } w.h = 0; return false; };
+  switch (P_.k) {
+    case 'agarre': if (manosStill(pr, dt, 1.6)) { manosRest(pr); c.flexGrip = pr.R.fIM; done = true; } else if (pr) live = 'Quieto…'; break;
+    case 'acel': if (val) { live = `Giro ${Math.round(Math.abs(val.tw) * 57)}°`; if (Math.abs(val.tw) > Math.abs(w.peak)) w.peak = val.tw; if (hold(Math.abs(val.tw) > 0.2, 0.7)) { c.thrMax = Math.abs(w.peak); c.thrSign = Math.sign(w.peak); done = true; } } break;
+    case 'soltar': if (val) { live = `Giro ${Math.round(Math.abs(val.tw) * 57)}°`; if (Math.abs(val.tw) < 0.1 || w.t > 5) done = true; } break;
+    case 'cubrir': if (val) { const d = val.f - c.flexGrip; live = `Dedos ${Math.round(Math.abs(d) * 57)}°`; if (hold(Math.abs(d) > 0.3, 0.8)) { c.flexCover = val.f; done = true; } } break;
+    case 'apretar': if (val) {
+        const d = val.f - c.flexCover, toward = Math.sign(d) === Math.sign(c.flexGrip - c.flexCover);
+        live = `Freno ${Math.round(Math.abs(d) * 57)}°`; if (toward && Math.abs(d) > Math.abs(w.peak)) w.peak = d;
+        if (hold(toward && Math.abs(d) > 0.15, 0.6)) { c.flexPull = c.flexCover + w.peak; c.brakeMode = 'palanca'; done = true; }
+        else if (w.t > 9) { c.brakeMode = 'estirar'; c.flexPull = null; done = true; showMsg('Freno sin maneta', '#3092d0', 3, 'No se notó el apretón: frenarás estirando índice y medio.'); }
+      } break;
+    case 'volver': if (val) { if (Math.abs(val.f - c.flexGrip) < 0.35 * Math.abs(c.flexGrip - c.flexCover) + 0.1 || w.t > 5) done = true; } break;
+    case 'dirL': case 'dirR': if (pr && MANOS.ses) {
+        const rel = pr.L.thumb.clone().sub(pr.L.p).dot(pr.ax) - MANOS.ses.s0; live = `Pulgar ${Math.round(rel * 1000)} mm`;
+        const ok = Math.abs(rel) > 0.012 && (P_.k === 'dirL' || (c.dL && Math.sign(rel) !== Math.sign(c.dL)));
+        if (hold(ok, 0.5)) { c[P_.k === 'dirL' ? 'dL' : 'dR'] = rel; done = true; }
+        else if (w.t > 9) { c.dL = c.dR = null; w.i = MANOS_PASOS.length - 1; done = true; }
+      } break;
+  }
+  if (done) { beep(880, 0.1); w.i++; w.t = 0; w.peak = 0; w.h = 0; w.msgT = 0; }
+  if (w.i >= MANOS_PASOS.length) {
+    MANOS.cal = c; MANOS.recal = false; MANOS.wiz = null; try { localStorage.setItem('msvr_manos', JSON.stringify(c)); } catch (e) {}
+    manosTagUpdate();
+    showMsg('Manos calibradas', '#2ec46b', 2.4, c.dL && c.dR ? 'Dirección, acelerador, freno y direccionales listos.' : 'Dirección, acelerador y freno listos (sin direccionales).');
+    const nx = MANOS.next; MANOS.next = null;
+    if (nx === 'teoria') { state = 'teoria'; teoStart(); } else { state = 'count'; cdT = 5.2; cdN = 99; }
+    return;
+  }
+  if (w.msgT <= 0) { const Q = MANOS_PASOS[w.i]; showMsg(Q.t, '#f39200', 0.5, (live ? live + '  ·  ' : '') + Q.d + `  (paso ${w.i + 1} de ${MANOS_PASOS.length})`); w.msgT = 0.18; }
+}
+function manosTagUpdate(){ const t = $('manosTag'); if (t) t.textContent = MANOS.cal ? 'Calibradas. Las gafas leen tus manos sobre el manubrio' : 'Las gafas leen tus manos: la primera vez se calibra adentro'; }
 /* ================= MANUBRIO DE SIMULADOR (USB / Bluetooth) =================
    Cualquier manubrio que el computador o las gafas reconozcan como "control de juego"
    (por ejemplo, Honda RS Controller) se lee con la API Gamepad del navegador. Cada simulador
@@ -2112,6 +2254,8 @@ function simSave(m){
   try { localStorage.setItem('msvr_ctrl', 'simulador'); } catch (e) {}
 }
 $('btnSim').addEventListener('click', simOpen);
+$('btnManos').addEventListener('click', () => { MANOS.recal = true; CONTROL = 'manos'; document.querySelectorAll('.ctrl').forEach(x => x.setAttribute('aria-checked', x.dataset.ctrl === 'manos')); try { localStorage.setItem('msvr_ctrl', 'manos'); } catch (e) {} $('manosTag').textContent = 'Se calibrarán al entrar en VR'; });
+manosTagUpdate();
 $('simClose').addEventListener('click', simClose);
 $('simGo').addEventListener('click', () => { const w = SIM.wiz; if (!w) return; Object.assign(w, { step: 0, map: null, cand: null, samples: [], t0: 0, wait: 0, rest: null }); simShow(); });
 $('simSkip').addEventListener('click', () => { const w = SIM.wiz; if (!w || w.step < 0) return; const st = SIMSTEPS[w.step]; if (!st.opt) return; w.map[st.k] = null; simNext(w, 'Saltado'); });
@@ -2128,7 +2272,7 @@ function readInput(){
   if (keys.KeyD || keys.ArrowRight) steer += 1;
   const ses = renderer.xr.getSession();
   if (ses) for (const src of ses.inputSources) {
-    const gp = src.gamepad; if (!gp) continue;
+    const gp = src.gamepad; if (!gp || src.hand) continue;
     const dzb = v => v < 0.12 ? 0 : (v - 0.12) / 0.88;          // zona muerta: un gatillo apenas rozado no acelera ni frena
     const trig = dzb(gp.buttons[0]?.value || 0), grip = dzb(gp.buttons[1]?.value || 0);
     const ax = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
@@ -2142,6 +2286,11 @@ function readInput(){
     prevBtn[k + 4] = b4; prevBtn[k + 5] = b5; prevBtn[k + 3] = b3;
   }
   if (CONTROL === 'manubrio' && (ses || window.__hbTest)) { const o = { thr, steer }; hbApply(o); thr = o.thr; steer = o.steer; }
+  if (CONTROL === 'manos' && manosVR()) {
+    const now = performance.now(), dt = Math.min(0.1, (now - (MANOS.st.t || now)) / 1000); MANOS.st.t = now;
+    const o = manosRead(dt); if (o) { steer += o.steer; thr = Math.max(thr, o.thr); brk = Math.max(brk, o.brk); if (o.sig != null) { sig = o.sig; if (o.sig === 1) btnA = true; if (o.sig === -1) btnX = true; }
+      if (o.lost && state === 'play' && (MANOS.st.msgT -= dt) <= 0) { showMsg('No veo tus manos', '#ff7a45', 1.2, 'Pon las dos manos en el manubrio, a la vista de las gafas. Sin manos, la moto no acelera.'); MANOS.st.msgT = 1.5; } }
+  }
   if (CONTROL === 'simulador') { const o = simRead(); if (o) { steer += o.steer; thr = Math.max(thr, o.thr); brk = Math.max(brk, o.brk); if (o.sig != null) sig = o.sig; btnA = btnA || o.btnA; btnX = btnX || o.btnX; } }
   return { thr: thr < 0.05 ? 0 : thr, brk: brk < 0.05 ? 0 : brk, steer: clamp(steer, -1, 1), btnA, btnX, sig };
 }
@@ -2277,7 +2426,7 @@ function drawResults(r){
   g.fillStyle = '#e8eaec';
   if (!ob.mejorar.length) g.fillText('Sin infracciones en el recorrido.', 50, y);
   for (const m of ob.mejorar) { const ls = wrapText(g, `• ${m.t}${m.tip ? ': ' + m.tip : ''}`, 920).slice(0, 2); if (y + ls.length * 30 > 588) break; for (const l of ls) { g.fillText(l, 50, y); y += 30; } y += 4; }
-  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(CONTROL === 'simulador' ? `Acelerador a fondo o direccional derecha: repetir  ·  Izquierda: ${MODE === 'city' ? 'pista' : 'ciudad'}` : `Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 618);
+  g.fillStyle = '#8f969e'; g.font = `600 26px ${FONT}`; g.fillText(CONTROL === 'simulador' || CONTROL === 'manos' ? `Acelerador a fondo o direccional derecha: repetir  ·  Izquierda: ${MODE === 'city' ? 'pista' : 'ciudad'}` : `Gatillo o A: repetir  ·  X: ir a ${MODE === 'city' ? 'la pista de maniobras' : 'la prueba en ciudad'}`, 50, 618);
   resT.needsUpdate = true;
 }
 
@@ -2368,7 +2517,7 @@ function teoDraw(){
   }
 }
 function teoStep(dt, inp){
-  if (teo.done > 0) { teo.done -= dt; if (teo.done <= 0) { $('teo').hidden = true; resPanel.visible = false; state = 'count'; cdT = CONTROL === 'manubrio' && renderer.xr.isPresenting ? 5.2 : 3.2; cdN = 99; } return; }
+  if (teo.done > 0) { teo.done -= dt; if (teo.done <= 0) { $('teo').hidden = true; resPanel.visible = false; state = 'count'; cdT = (CONTROL === 'manubrio' || CONTROL === 'manos') && renderer.xr.isPresenting ? 5.2 : 3.2; cdN = 99; } return; }
   if (teo.fb > 0) { teo.fb -= dt; if (teo.fb <= 0) teoNext(); return; }
   const st = inp.steer;
   if (st < -0.6 && teo.prevS >= -0.6 && teo.sel > 0) { teo.sel--; click(); teoDraw(); }
@@ -2417,9 +2566,13 @@ function buildRun(){
 function applyShadows(root){ root.traverse(m => { if (m.isMesh && !m.material.transparent && !(m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } }); }
 function startRun(){
   buildRun(); resTimer = 0; $('res').hidden = true; $('menu').hidden = true; $('hint').hidden = renderer.xr.isPresenting;
+  if (CONTROL === 'manos' && manosVR()) {
+    MANOS.ses = null; MANOS.st.still = null;
+    if (!MANOS.cal || MANOS.recal) { if (MODE !== 'city') { teo.qs = []; teo.ok = 0; } state = 'calmanos'; manosWizStart(MODE === 'city' ? 'teoria' : 'count'); return; }
+  }
   if (MODE === 'city') { state = 'teoria'; teoStart(); return; }
   teo.qs = []; teo.ok = 0;
-  state = 'count'; cdT = CONTROL === 'manubrio' && renderer.xr.isPresenting ? 5.2 : 3.2; cdN = 99;
+  state = 'count'; cdT = (CONTROL === 'manubrio' || CONTROL === 'manos') && renderer.xr.isPresenting ? 5.2 : 3.2; cdN = 99;
 }
 function toMenu(){ state = 'menu'; buildRun(); $('res').hidden = true; $('teo').hidden = true; $('menu').hidden = false; $('hint').hidden = true; }
 function finish(){
@@ -2467,12 +2620,14 @@ function setSignal(v){ if (v === P.signal) return; P.signal = v; P.sigOnT = P.ti
 let lastTh = pathAt(START_S).th, dashTimer = 0;
 function step(dt){
   const inp = readInput(); lastInp = inp;
+  if (state === 'calmanos') manosWizStep(dt);
   if (state === 'teoria') teoStep(dt, inp);
   if (state === 'count') {
     cdT -= dt; const n = Math.ceil(cdT);
     if (n !== cdN) { cdN = n; if (n > 0) {
       const useHB = CONTROL === 'manubrio' && (renderer.xr.isPresenting || window.__hbTest);
       if (useHB && n === 1) { if (hbCalibrate()) showMsg('1', '#f39200', 1.1, 'Manubrio calibrado. Acelera girando el puño derecho hacia ti (o con el gatillo derecho).'); else showMsg('1', '#f39200', 1.1, 'No se detectó el manubrio: toma los controles separados o usa el joystick.'); }
+      else if (CONTROL === 'manos' && manosVR() && n <= 3) { const ok = n === 1 ? manosRest() : !!manosPair(); showMsg(String(n), '#f39200', 1.1, n === 1 ? (ok ? 'Manos listas. Acelera girando la mano derecha hacia ti.' : 'No veo tus manos: ponlas en el manubrio. Se calibran solas al verlas quietas.') : 'Agarra el manubrio, céntralo y suelta el acelerador'); }
       else { if (n === 1 && CONTROL === 'simulador' && renderer.xr.isPresenting) vrRecenter(); showMsg(String(n), '#f39200', 1.1, useHB ? 'Pon las manos en el manubrio, céntralo y suelta el acelerador' : CONTROL === 'simulador' ? 'Manos en el manubrio y mira al frente' : 'Prepárate: mira la vía y los andenes'); }
       beep(520, 0.15); } else { state = 'play'; if (CLIMA === 'lluvia') showMsg('¡Arranca! Está lloviendo', '#3092d0', 3.2, 'La llanta agarra menos: frena antes, suave y en línea recta, y evita las líneas pintadas.'); else showMsg(MODE === 'city' ? '¡Arranca! Conduce con precaución' : '¡Arranca! Sigue las indicaciones de cada prueba', '#2ec46b', 2.2); beep(1040, 0.25); } }
   }
@@ -2599,10 +2754,10 @@ function render(dt){
   wxAudio(rain.visible ? 1 : 0, state === 'play' ? Math.max(P.lock, Math.min(1, P.slide * 3), P.spin * 0.7) * Math.min(1, P.v / 4) : 0);
   if (CONFIG.SHADOWS) followSun(rig.position);
   SKY.position.set(rig.position.x, 0, rig.position.z); MTN.position.x = rig.position.x; MTN.position.z = rig.position.z; SUND.position.copy(SUND.userData.dir).multiplyScalar(270).add(SKY.position); SUND.lookAt(SKY.position);
-  front.rotation.y = HB.active ? -HB.angle : -P.steer * (CONTROL === 'simulador' ? 0.4 : 0.16);
+  front.rotation.y = HB.active ? -HB.angle : CONTROL === 'manos' && MANOS.ses ? -MANOS.angle : -P.steer * (CONTROL === 'simulador' ? 0.4 : 0.16);
   const blinkOn = (performance.now() % 800) < 420;
   sigL.color.set(P.signal === -1 && blinkOn ? 0xffa21a : 0x4a2a00); sigR.color.set(P.signal === 1 && blinkOn ? 0xffa21a : 0x4a2a00);
-  const manosEnManubrio = HB.active || CONTROL === 'simulador';      // con manubrio físico, las manos se ven sobre los puños
+  const manosEnManubrio = HB.active || CONTROL === 'simulador' || CONTROL === 'manos';      // con manubrio físico, las manos se ven sobre los puños
   for (const o of deskOnly) o.visible = !renderer.xr.isPresenting || manosEnManubrio;
   for (const gp of GRIPS) for (const c of gp.children) c.visible = !manosEnManubrio;
   if (!renderer.xr.isPresenting) {
@@ -2645,9 +2800,9 @@ checkVR();
 btnVR.addEventListener('click', async () => {
   initAudio();
   try {
-    const ses = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    const ses = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
     await renderer.xr.setSession(ses);
-    ses.addEventListener('end', () => { hbReset(); camera.position.set(0, 1.32, 0.12); camera.rotation.set(-0.06, 0, 0, 'YXZ'); resPanel.visible = false; if (state === 'finished') { $('menu').hidden = true; $('res').hidden = false; } else toMenu(); });
+    ses.addEventListener('end', () => { hbReset(); MANOS.ses = null; MANOS.wiz = null; camera.position.set(0, 1.32, 0.12); camera.rotation.set(-0.06, 0, 0, 'YXZ'); resPanel.visible = false; if (state === 'finished') { $('menu').hidden = true; $('res').hidden = false; } else toMenu(); });
     startRun();
   } catch (e) { $('err').textContent = 'No se pudo iniciar VR: ' + e.message; }
 });
@@ -2670,7 +2825,7 @@ if (chk) chk.checked = HQ;
 chk?.addEventListener('change', () => { try { localStorage.setItem('msvr_hq', chk.checked ? '1' : '0'); } catch (e) {} location.reload(); });
 applyShadows(moto); applyShadows(lifeG); opp.forEach(o => applyShadows(o.car)); applyShadows(rear.o); applyShadows(cross.o);
 buildRun();
-window.__game = { SIM, simRead, simOpen, P, teo, teoAnswer, caida, camera, vrPose, VRP, observaciones, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
+window.__game = { MANOS, manosRead, handFeat, manosPair, SIM, simRead, simOpen, P, teo, teoAnswer, caida, camera, vrPose, VRP, observaciones, get state(){ return state; }, get penalty(){ return penalty; }, get passed(){ return passed; }, hazards, log, L, startRun, resC, scene, lifeG, hz, pistaG, HB, GRIPS, moto, front, rig, get control(){ return CONTROL; }, setMode(m){ MODE = m; toMenu(); }, get notes(){ return notes; }, get mPass(){ return mPass; }, get mTotal(){ return mTotal; }, rear, cross, opp, info: renderer.info, get look(){ return look; }, car, busModel, place, CITY };
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
 </body>
