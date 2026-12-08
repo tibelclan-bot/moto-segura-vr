@@ -120,7 +120,7 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
       <div><h3>Teclado</h3><ul><li>W o flecha arriba: acelerar</li><li>S, flecha abajo o espacio: frenar</li><li>A / D o flechas: girar y moverse</li><li>Q / E: direccionales</li><li>Enter: repetir · Esc: menú</li></ul></div>
     </div>
     <div id="err"></div>
-    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 15</div>
+    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 14</div>
     <details class="cred"><summary>Créditos de modelos 3D</summary>
       Vehículos (CC BY 4.0, simplificados y re-texturizados para Quest): «Chevrolet Spark» de BHP3D (modelo original: Harrison David); «2009 Dacia Logan» de Dave Love (Tyler_Dave); «Free Mazda 6 Sedan 2011» de 3D Piece; «Taxi 2» de solid3DDD; «Generic Town Bus» de own.guest — todos en sketchfab.com.
       Cielo, texturas y objetos urbanos: Poly Haven y ambientCG (CC0). Los nombres de empresas clientes se muestran solo como referencia de entorno.
@@ -1872,7 +1872,7 @@ function hint(key, text, sub = ''){ if (hints.has(key) || state !== 'play') retu
 
 /* ================= MANUBRIO CON SENSORES (los dos controles montados en el manubrio) ================= */
 let CONTROL = 'manubrio';
-const HB = { active: false, cal: false, psi0: 0, up0: new THREE.Vector3(), up0L: new THREE.Vector3(), base: {}, warn: '', angle: 0, twist: 0, yawOff: 0, lost: 0 };
+const HB = { active: false, cal: false, psi0: 0, up0: new THREE.Vector3(), up0L: new THREE.Vector3(), angle: 0, twist: 0, yawOff: 0, lost: 0 };
 const _a = new THREE.Vector3(), _u = new THREE.Vector3(), _uL = new THREE.Vector3(), _cr = new THREE.Vector3(), _m = new THREE.Vector3(), _k = new THREE.Vector3(0, 1.01, -0.62);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 function hbRead(){
@@ -1903,15 +1903,8 @@ function vrRecenter(){                                            // sin manubri
   const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'), psi = -e.y;
   HB.yawOff = psi; return vrPose(psi);
 }
-// Gatillos y grips en reposo al calibrar: si un amarre los deja presionados, ese valor pasa a ser el "cero"
-// (y si quedan casi a fondo se ignoran), así el control no acelera ni frena solo.
-function padsRaw(){ const o = {}, ses = renderer.xr.getSession(); if (ses) for (const src of ses.inputSources) { const gp = src.gamepad; if (!gp || !src.handedness) continue; o[src.handedness === 'left' ? 'L' : 'R'] = { t: gp.buttons[0]?.value || 0, g: gp.buttons[1]?.value || 0 }; } return o; }
-const padRel = (v, b) => b == null ? (v < 0.12 ? 0 : (v - 0.12) / 0.88) : b > 0.75 ? 0 : clamp((v - b - 0.12) / (0.88 - b), 0, 1);
 function hbCalibrate(){
   const r = hbRead(); if (!r) return false;
-  HB.base = padsRaw();
-  const pressed = [['R', 't', 'gatillo derecho'], ['L', 't', 'gatillo izquierdo'], ['R', 'g', 'grip derecho'], ['L', 'g', 'grip izquierdo']].filter(([k, c]) => (HB.base[k]?.[c] || 0) > 0.25).map(x => x[2]);
-  HB.warn = pressed.length ? `Ojo: ${pressed.join(', ')} ${pressed.length > 1 ? 'quedan presionados' : 'queda presionado'} por el amarre; el juego lo toma como reposo.` : '';
   HB.psi0 = r.psi; HB.up0.copy(r.up); HB.up0L.copy(r.upL); HB.cal = true; HB.active = true; HB.yawOff = r.psi;
   if (!(renderer.xr.isPresenting && vrPose(r.psi))) {             // sin pose de cabeza (pruebas en pantalla): puños en las manos
     moto.rotation.y = -r.psi;
@@ -1920,7 +1913,7 @@ function hbCalibrate(){
   }
   return true;
 }
-function hbReset(){ Object.assign(HB, { active: false, cal: false, angle: 0, twist: 0, yawOff: 0, base: {}, warn: '' }); Object.assign(VRP, { set: false, y: 0, t: 0 }); moto.position.set(0, 0, 0); moto.rotation.set(0, 0, 0); }
+function hbReset(){ Object.assign(HB, { active: false, cal: false, angle: 0, twist: 0, yawOff: 0 }); Object.assign(VRP, { set: false, y: 0, t: 0 }); moto.position.set(0, 0, 0); moto.rotation.set(0, 0, 0); }
 function hbApply(out){
   if (!HB.cal) return;
   const r = hbRead(); if (!r) { HB.lost += 1; return; } HB.lost = 0;
@@ -1963,21 +1956,16 @@ function readInput(){
   const ses = renderer.xr.getSession();
   if (ses) for (const src of ses.inputSources) {
     const gp = src.gamepad; if (!gp) continue;
-    const k = src.handedness === 'left' ? 'L' : 'R', hbOn = CONTROL === 'manubrio' && HB.cal, base = hbOn ? HB.base[k] : null;
-    const trig = padRel(gp.buttons[0]?.value || 0, base?.t), grip = padRel(gp.buttons[1]?.value || 0, base?.g);   // zona muerta y reposo calibrado
+    const dzb = v => v < 0.12 ? 0 : (v - 0.12) / 0.88;          // zona muerta: un gatillo apenas rozado no acelera ni frena
+    const trig = dzb(gp.buttons[0]?.value || 0), grip = dzb(gp.buttons[1]?.value || 0);
     const ax = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
     if (src.handedness === 'right') { thr = Math.max(thr, trig); brk = Math.max(brk, grip); }
     else { brk = Math.max(brk, trig, grip); }
-    if (!hbOn && Math.abs(ax) > 0.15) steer += ax;               // con el manubrio calibrado se gira solo con el manubrio (un amarre sobre la palanca no lo desvía)
-    const b4 = !!gp.buttons[4]?.pressed, b5 = !!gp.buttons[5]?.pressed;
+    if (Math.abs(ax) > 0.15) steer += ax;
+    const k = src.handedness === 'left' ? 'L' : 'R', b4 = !!gp.buttons[4]?.pressed, b5 = !!gp.buttons[5]?.pressed;
     if (b4 && !prevBtn[k + 4]) { if (k === 'L') btnX = true; else btnA = true; sig = k === 'L' ? -1 : 1; }
     if (b5 && !prevBtn[k + 5]) sig = 0;
-    // recalibrar: mantener presionada la palanca medio segundo (un toque accidental o un amarre no recalibra en plena marcha)
-    const b3 = !!gp.buttons[3]?.pressed, now = performance.now();
-    if (b3 && !prevBtn[k + 3]) prevBtn[k + 't'] = now;
-    if (b3 && !prevBtn[k + 'f'] && now - (prevBtn[k + 't'] || now) >= 500) { prevBtn[k + 'f'] = true;
-      if (CONTROL === 'manubrio') { if (hbCalibrate()) showMsg('Manubrio calibrado', '#2ec46b', HB.warn ? 4 : 1.8, HB.warn || 'Centro guardado. Gira el puño derecho hacia ti para acelerar.'); } else if (vrRecenter()) showMsg('Posición centrada', '#2ec46b', 1.6, 'La moto quedó al frente de ti.'); }
-    if (!b3) prevBtn[k + 'f'] = false;
+    const b3 = !!gp.buttons[3]?.pressed; if (b3 && !prevBtn[k + 3]) { if (CONTROL === 'manubrio') { if (hbCalibrate()) showMsg('Manubrio calibrado', '#2ec46b', 1.8, 'Centro guardado. Gira el puño derecho hacia ti para acelerar.'); } else if (vrRecenter()) showMsg('Posición centrada', '#2ec46b', 1.6, 'La moto quedó al frente de ti.'); }
     prevBtn[k + 4] = b4; prevBtn[k + 5] = b5; prevBtn[k + 3] = b3;
   }
   if (CONTROL === 'manubrio' && (ses || window.__hbTest)) { const o = { thr, steer }; hbApply(o); thr = o.thr; steer = o.steer; }
@@ -2310,9 +2298,9 @@ function step(dt){
     cdT -= dt; const n = Math.ceil(cdT);
     if (n !== cdN) { cdN = n; if (n > 0) {
       const useHB = CONTROL === 'manubrio' && (renderer.xr.isPresenting || window.__hbTest);
-      if (useHB && n === 1) { if (hbCalibrate()) showMsg('1', '#f39200', HB.warn ? 3 : 1.1, HB.warn || 'Manubrio calibrado. Acelera girando el puño derecho hacia ti (o con el gatillo derecho).'); else showMsg('1', '#f39200', 1.1, 'No se detectó el manubrio: toma los controles separados o usa el joystick.'); }
+      if (useHB && n === 1) { if (hbCalibrate()) showMsg('1', '#f39200', 1.1, 'Manubrio calibrado. Acelera girando el puño derecho hacia ti (o con el gatillo derecho).'); else showMsg('1', '#f39200', 1.1, 'No se detectó el manubrio: toma los controles separados o usa el joystick.'); }
       else showMsg(String(n), '#f39200', 1.1, useHB ? 'Pon las manos en el manubrio, céntralo y suelta el acelerador' : 'Prepárate: mira la vía y los andenes');
-      beep(520, 0.15); } else { state = 'play'; if (CLIMA === 'lluvia') showMsg('¡Arranca! Está lloviendo', '#3092d0', 3.2, 'La llanta agarra menos: frena antes, suave y en línea recta, y evita las líneas pintadas.'); else showMsg(MODE === 'city' ? '¡Arranca! Conduce con precaución' : '¡Arranca! Sigue las indicaciones de cada prueba', '#2ec46b', 2.2); if (HB.warn && renderer.xr.isPresenting) showMsg('¡Arranca!', '#f39200', 4.5, HB.warn); beep(1040, 0.25); } }
+      beep(520, 0.15); } else { state = 'play'; if (CLIMA === 'lluvia') showMsg('¡Arranca! Está lloviendo', '#3092d0', 3.2, 'La llanta agarra menos: frena antes, suave y en línea recta, y evita las líneas pintadas.'); else showMsg(MODE === 'city' ? '¡Arranca! Conduce con precaución' : '¡Arranca! Sigue las indicaciones de cada prueba', '#2ec46b', 2.2); beep(1040, 0.25); } }
   }
   if (state === 'play') {
     let thr = inp.thr, brk = inp.brk, steer = inp.steer;
