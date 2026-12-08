@@ -21,12 +21,11 @@ Usarlo en las Meta Quest (sin computador)
 1. Abrir el Meta Quest Browser, entrar a la dirección y guardarla en Favoritos.
 2. La primera vez debe haber internet; después el juego queda guardado y abre sin conexión.
 3. Escribir el nombre del conductor, elegir modo y control, y tocar "Entrar en VR".
-   - Prueba teórico-práctica en ciudad: primero 5 preguntas de norma (gira el manubrio o el joystick
-     para elegir y aprieta el gatillo o A para responder), luego el recorrido. Nota final = 70 % práctica + 30 % teoría.
+   - Prueba práctica en ciudad: recorrido con tráfico, peatones, semáforos y direccionales.
 4. La moto NO gira sola en las esquinas: hay que bajar la velocidad y girar el manubrio a tiempo.
    Si no se gira, la moto sigue derecho, invade el carril contrario y choca con el andén.
 5. Al final no sale "apto / no apto": sale el puntaje, una valoración (Muy bien · Vas bien · Tienes que mejorar)
-   y las observaciones de lo que hizo bien y lo que debe mejorar, incluidas las preguntas de teoría falladas.
+   y las observaciones de lo que hizo bien y lo que debe mejorar.
 
 Manubrio con sensores
 - Montar los dos controles en las puntas del manubrio (izquierdo a la izquierda, derecho a la derecha).
@@ -80,5 +79,5 @@ Manubrio de simulador por USB (por ejemplo, Honda RS Controller)
   eje o botón es cada cosa. Queda guardado en ese navegador.
 - En el computador funciona en Chrome o Edge. En las gafas depende de que el navegador de las Quest
   muestre el manubrio conectado por USB: el mismo asistente sirve de prueba (si lo ve, aparece su nombre).
-- Acelerador a fondo confirma las preguntas; direccional derecha repite y la izquierda cambia de prueba.
+- Al final: acelerador a fondo o direccional derecha repite; la izquierda cambia de prueba.
 

@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#15181c">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="claude:search" content="Simulador de manejo de moto en realidad virtual para seguridad vial. El conductor responde una prueba teórica y luego recorre una ciudad colombiana con tráfico, peatones, perros y semáforos, o una pista de maniobras, y recibe un puntaje con observaciones de lo que hizo bien y lo que debe mejorar. Se juega en pantalla o con gafas Meta Quest y un manubrio.">
+<meta name="claude:search" content="Simulador de manejo de moto en realidad virtual para seguridad vial. El conductor recorre una ciudad colombiana con tráfico, peatones, perros y semáforos, o una pista de maniobras, y recibe un puntaje con observaciones de lo que hizo bien y lo que debe mejorar. Se juega en pantalla o con gafas Meta Quest y un manubrio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -107,13 +107,13 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     <div class="tg" aria-label="Total Group Latam"><span class="t">Total</span><span class="g">Gr<span class="o"></span>up</span><small>Latam</small></div>
     <div class="kick">Simulador de realidad virtual · Seguridad vial · SST</div>
     <h1>Moto <b>Segura</b> VR</h1>
-    <p>Entrena en el mundo virtual para dominar el mundo real: responde la parte teórica y demuestra en la práctica, en una ciudad colombiana o en la pista de maniobras, que reaccionas a tiempo ante los peligros.</p>
+    <p>Entrena en el mundo virtual para dominar el mundo real: demuestra, en una ciudad colombiana o en la pista de maniobras, que reaccionas a tiempo ante los peligros.</p>
     <div class="row">
       <div><label for="inName">Nombre del conductor</label><input id="inName" autocomplete="name" placeholder="Nombre y apellido"></div>
       <div><label for="inDoc">Documento</label><input id="inDoc" inputmode="numeric" placeholder="Cédula"></div>
     </div>
     <div class="modes" role="radiogroup" aria-label="Modo de juego">
-      <button class="mode" role="radio" aria-checked="true" data-mode="city"><b>Prueba teórico-práctica en ciudad</b><small>5 preguntas de norma y luego recorrido con tráfico, peatones, semáforos y direccionales</small></button>
+      <button class="mode" role="radio" aria-checked="true" data-mode="city"><b>Prueba práctica en ciudad</b><small>Recorrido con tráfico, peatones, semáforos y direccionales</small></button>
       <button class="mode" role="radio" aria-checked="false" data-mode="pista"><b>Pista de maniobras</b><small>Slalom, carril angosto, frenado y esquive</small></button>
     </div>
     <div class="lbl">Clima</div>
@@ -138,11 +138,11 @@ button{font:700 16px 'Montserrat',sans-serif;min-height:50px;border-radius:8px;b
     <div class="ctl">
       <div><h3>Meta Quest</h3><ul><li>Manubrio: gíralo para girar la moto</li><li>Puño derecho hacia ti o gatillo derecho: acelerar</li><li>Gatillo izquierdo o grips: frenar</li><li>X / A: direccionales · B/Y apaga</li><li>Clic en el joystick: recalibrar el manubrio</li></ul></div>
       <div><h3>Solo manos</h3><ul><li>Agarra el manubrio: girarlo = dirección</li><li>Mano derecha hacia ti = acelerar</li><li>Índice y medio en la maneta = frenar</li><li>Pulgar izquierdo a un lado = direccional</li><li>Buena luz en el cuarto y mangas cortas</li></ul></div>
-      <div><h3>Manubrio de simulador</h3><ul><li>Conéctelo por USB y configúrelo una vez con el botón de arriba</li><li>Acelerador a fondo: confirmar respuesta o repetir</li><li>Direccional derecha / izquierda: repetir / cambiar de prueba</li></ul></div>
+      <div><h3>Manubrio de simulador</h3><ul><li>Conéctelo por USB y configúrelo una vez con el botón de arriba</li><li>Acelerador a fondo: repetir la prueba</li><li>Direccional derecha / izquierda: repetir / cambiar de prueba</li></ul></div>
       <div><h3>Teclado</h3><ul><li>W o flecha arriba: acelerar</li><li>S, flecha abajo o espacio: frenar</li><li>A / D o flechas: girar y moverse</li><li>Q / E: direccionales</li><li>Enter: repetir · Esc: menú</li></ul></div>
     </div>
     <div id="err"></div>
-    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 16</div>
+    <div class="foot">Total Group Colombia S.A.S. · Expertos en seguridad vial · Versión 17</div>
     <details class="cred"><summary>Créditos de modelos 3D</summary>
       Vehículos (CC BY 4.0, simplificados y re-texturizados para Quest): «Chevrolet Spark» de BHP3D (modelo original: Harrison David); «2009 Dacia Logan» de Dave Love (Tyler_Dave); «Free Mazda 6 Sedan 2011» de 3D Piece; «Taxi 2» de solid3DDD; «Generic Town Bus» de own.guest — todos en sketchfab.com.
       Cielo, texturas y objetos urbanos: Poly Haven y ambientCG (CC0). Los nombres de empresas clientes se muestran solo como referencia de entorno.
@@ -203,6 +203,7 @@ const CONFIG = {
   SPEED_LIMIT_KMH: 40,
   MAX_KMH: 60,
   VIGNETTE: true,         // oscurece los bordes en las curvas para reducir el mareo en VR
+  TEORIA: false,          // preguntas de norma antes del recorrido en ciudad (desactivadas: solo prueba práctica)
   VR_PUNOS_ADELANTE: 0.6, // VR: distancia horizontal de los ojos a los puños (postura erguida de motociclista)
   VR_PUNOS_ABAJO: 0.5,    // VR: cuánto más abajo de los ojos quedan los puños
   MIRRORS: HQ,            // espejos retrovisores con imagen real (cuesta algo de rendimiento)
@@ -2568,9 +2569,9 @@ function startRun(){
   buildRun(); resTimer = 0; $('res').hidden = true; $('menu').hidden = true; $('hint').hidden = renderer.xr.isPresenting;
   if (CONTROL === 'manos' && manosVR()) {
     MANOS.ses = null; MANOS.st.still = null;
-    if (!MANOS.cal || MANOS.recal) { if (MODE !== 'city') { teo.qs = []; teo.ok = 0; } state = 'calmanos'; manosWizStart(MODE === 'city' ? 'teoria' : 'count'); return; }
+    if (!MANOS.cal || MANOS.recal) { if (!(MODE === 'city' && CONFIG.TEORIA)) { teo.qs = []; teo.ok = 0; } state = 'calmanos'; manosWizStart(MODE === 'city' && CONFIG.TEORIA ? 'teoria' : 'count'); return; }
   }
-  if (MODE === 'city') { state = 'teoria'; teoStart(); return; }
+  if (MODE === 'city' && CONFIG.TEORIA) { state = 'teoria'; teoStart(); return; }
   teo.qs = []; teo.ok = 0;
   state = 'count'; cdT = (CONTROL === 'manubrio' || CONTROL === 'manos') && renderer.xr.isPresenting ? 5.2 : 3.2; cdN = 99;
 }
@@ -2579,7 +2580,7 @@ function finish(){
   state = 'finished'; resTimer = 0; P.v = 0;
   const r = {
     fecha: new Date().toLocaleString('es-CO'), nombre: ($('inName').value || '').trim() || 'Sin nombre', documento: ($('inDoc').value || '').trim(),
-    modo: MODE === 'city' ? 'Prueba teórico-práctica en ciudad' : 'Pista de maniobras', lbl1: MODE === 'city' ? 'Peligros' : 'Pruebas', lbl2: MODE === 'city' ? 'Maniobras' : 'Conos', notas: [...(MODE === 'city' && teo.qs.length ? [`Teoría ${teo.ok}/${teo.qs.length}`] : []), ...notes].join('; '),
+    modo: MODE === 'city' ? (teo.qs.length ? 'Prueba teórico-práctica en ciudad' : 'Prueba práctica en ciudad') : 'Pista de maniobras', lbl1: MODE === 'city' ? 'Peligros' : 'Pruebas', lbl2: MODE === 'city' ? 'Maniobras' : 'Conos', notas: [...(MODE === 'city' && teo.qs.length ? [`Teoría ${teo.ok}/${teo.qs.length}`] : []), ...notes].join('; '),
     empresa: CONFIG.EMPRESA, puntaje: MODE === 'city' && teo.qs.length ? Math.round(0.7 * score() + 0.3 * teoPct()) : score(), puntaje_practica: score(),
     teoria_ok: MODE === 'city' ? teo.ok : '', teoria_total: MODE === 'city' ? teo.qs.length : '', tiempo_s: Math.round(P.time), peligros_superados: passed, peligros_total: hazards.length, maniobras_ok: mPass, maniobras_total: mTotal,
     infracciones: groupLog(log).map(lbl).join('; '), log: log.slice()
